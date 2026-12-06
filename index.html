@@ -466,6 +466,23 @@ function update(){
   $("#alt").innerHTML=PHONES[1]?'¿Preferís el otro número? <a target="_blank" rel="noopener" href="https://wa.me/'+PHONES[1].w+'?text='+encodeURIComponent(msg())+'">Enviar a '+PHONES[1].n+'</a>':"";
   $("#alt").classList.toggle("hide",!n);
 }
+
+/* Registro del pedido para el panel de administración */
+var SB_URL="https://dqglmiqdwugqknwrucex.supabase.co",SB_KEY="sb_publishable_xWn1kLDr9oQRVSp93H5_Pg_VVDwjnSV",lastSent="";
+function guardar(){
+  try{
+    var n=total();if(!n)return;
+    var m=msg();if(m===lastSent)return;lastSent=m;
+    var c=calc(),cu=cuando(),e=document.querySelector('input[name=ent]:checked').value;
+    var it=[];ITEMS.forEach(function(i){if(qty[i.id])it.push({n:i.n,q:qty[i.id]})});
+    var row={nombre:$("#nom").value.trim()||"Sin nombre",telefono:$("#tel").value.trim()||null,entrega:e,
+      direccion:e==="Envío a domicilio"?($("#dir").value.trim()||null):null,ubicacion:(e==="Envío a domicilio"&&loc)?loc:null,
+      para_cuando:cu?new Date(Date.UTC(cu.y,cu.m-1,cu.d,0,cu.min+180)).toISOString():null,para_txt:cu?cuandoTxt(cu):null,
+      pago:$("#pago").value,obs:$("#obs").value.trim()||null,items:it,cantidad:n,total:c.sum};
+    fetch(SB_URL+"/rest/v1/ds_pedidos",{method:"POST",keepalive:true,headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).catch(function(){});
+  }catch(x){}
+}
+document.addEventListener("click",function(ev){if(ev.target.closest("#wa,#alt a"))guardar()});
 document.addEventListener("click",function(e){
   var b=e.target.closest(".step button");if(!b)return;
   var id=b.parentNode.getAttribute("data-id");

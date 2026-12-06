@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c2015">
+<title>Panel de pedidos · Don Salvatore</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf3df;--card:#fffaf0;--line:#dcc9a0;--tx:#2b1d14;--mut:#6e5b49;--red:#b3211b;--grn:#2f6b3a;--pino:#12301f;--pino2:#0c2015;--wa:#1faa54;--celeste:#74acdf;--sol:#f6b40e;--crema:#fbf3df}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:Nunito,system-ui,sans-serif;line-height:1.45;min-height:100vh}
+header{background:var(--pino2);color:var(--crema);border-bottom:3px solid var(--celeste);padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+header img{width:40px;height:40px}
+header b{font:800 1.1rem "Playfair Display",serif;display:block;line-height:1.1}
+header small{color:#b9c9b4;font-size:.78rem}
+header button{margin-left:auto}
+main{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+button,.btn{font:800 .95rem Nunito,system-ui,sans-serif;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.ghost{background:transparent;color:var(--crema);border:1.5px solid #4c6b57}
+.pri{background:var(--red);color:#fff}
+.wa{background:var(--wa);color:#fff}
+.alt{background:#fff;color:var(--pino);border:1.5px solid var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #2f6ea8;outline-offset:2px}
+/* login */
+.login{max-width:380px;margin:40px auto;background:var(--card);border-radius:18px;padding:24px;box-shadow:0 10px 28px rgba(60,30,10,.14)}
+.login h1{font:800 1.6rem "Playfair Display",serif;margin-bottom:6px}
+.login p{color:var(--mut);margin-bottom:14px;font-size:.92rem}
+label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 5px}
+input[type=email],input[type=password]{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px;font:600 1rem Nunito,system-ui,sans-serif}
+.login .pri{width:100%;margin-top:16px;padding:13px}
+.link{background:none;color:#2f6ea8;text-decoration:underline;padding:8px 0;font-weight:700;width:100%}
+.msg{margin-top:12px;font-size:.9rem;font-weight:700}
+.msg.err{color:var(--red)}.msg.ok{color:var(--grn)}
+/* resumen */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.st{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px}
+.st b{display:block;font:800 1.45rem "Playfair Display",serif;line-height:1.1}
+.st span{color:var(--mut);font-size:.8rem;font-weight:700}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.tab{background:#fff;color:var(--tx);border:1.5px solid var(--line);white-space:nowrap}
+.tab[aria-selected=true]{background:var(--pino);color:#fff;border-color:var(--pino)}
+.tab i{font-style:normal;background:var(--red);color:#fff;border-radius:99px;padding:1px 7px;margin-left:6px;font-size:.78rem}
+.tab[aria-selected=true] i{background:var(--sol);color:#2b1d14}
+.dia{font:800 1rem "Playfair Display",serif;margin:16px 0 8px;color:var(--pino)}
+.ped{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--celeste);border-radius:14px;padding:14px;margin-bottom:10px}
+.ped.nuevo{border-left-color:var(--red)}.ped.preparando{border-left-color:var(--sol)}.ped.listo{border-left-color:var(--grn)}.ped.entregado,.ped.cancelado{border-left-color:#aaa;opacity:.8}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.top b{font-size:1.08rem}
+.hora{font-weight:800;color:var(--red)}
+.tot{font:800 1.1rem "Playfair Display",serif}
+.det{color:var(--mut);font-size:.92rem;margin-top:4px}
+.items{margin:8px 0;font-weight:600}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acc>*{flex:1 1 140px}
+.chip{display:inline-block;background:#e9f2ea;color:var(--pino);border-radius:99px;padding:2px 9px;font-size:.78rem;font-weight:800;margin-right:4px}
+.vacio{text-align:center;color:var(--mut);padding:36px 10px}
+.hide{display:none!important}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <img src="img/badge-sm.png" alt="">
+  <div><b>Don Salvatore</b><small>Panel de pedidos</small></div>
+  <button class="ghost hide" id="salir" type="button">Salir</button>
+</header>
+<main>
+  <section class="login" id="login">
+    <h1 id="lt">Ingresar</h1>
+    <p id="ls">Acceso solo para la administración.</p>
+    <form id="f" autocomplete="on">
+      <label for="em">Email</label>
+      <input type="email" id="em" autocomplete="username" required value="donsalvatore.trattoria@gmail.com">
+      <label for="pw">Contraseña</label>
+      <input type="password" id="pw" autocomplete="current-password" minlength="8" required>
+      <button class="pri" type="submit" id="lb">Ingresar</button>
+    </form>
+    <button class="link" id="modo" type="button">Primera vez: crear mi contraseña</button>
+    <div class="msg" id="lm" role="status"></div>
+  </section>
+
+  <section id="panel" class="hide">
+    <div class="stats" id="stats"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="lista"></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SB_URL="https://dqglmiqdwugqknwrucex.supabase.co",SB_KEY="sb_publishable_xWn1kLDr9oQRVSp93H5_Pg_VVDwjnSV";
+var ADMIN="donsalvatore.trattoria@gmail.com",ALIAS="don.salvatore.bru",TITULAR="";
+var SITE="https://don-salvatore.vercel.app/";
+var sb=supabase.createClient(SB_URL,SB_KEY);
+var $=function(s){return document.querySelector(s)};
+var money=function(n){return "$ "+Number(n).toLocaleString("es-AR")};
+var TZ="America/Argentina/Buenos_Aires";
+var pedidos=[],tab="hoy",registro=false,conocidos=null;
+
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function dia(d){return new Intl.DateTimeFormat("sv-SE",{timeZone:TZ}).format(d)} /* yyyy-mm-dd */
+function hora(d){return new Intl.DateTimeFormat("es-AR",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).format(d)}
+function diaLargo(k){var p=k.split("-");return new Intl.DateTimeFormat("es-AR",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}).format(new Date(Date.UTC(+p[0],+p[1]-1,+p[2])))}
+function fechaP(p){return p.para_cuando?new Date(p.para_cuando):null}
+function claveP(p){var f=fechaP(p);return f?dia(f):"sin"}
+
+/* ---------- sesión ---------- */
+function msgL(t,c){var m=$("#lm");m.textContent=t||"";m.className="msg "+(c||"")}
+$("#modo").onclick=function(){
+  registro=!registro;
+  $("#lt").textContent=registro?"Crear contraseña":"Ingresar";
+  $("#ls").textContent=registro?"Elegí una contraseña de al menos 8 caracteres. Te llega un email para confirmar la cuenta.":"Acceso solo para la administración.";
+  $("#lb").textContent=registro?"Crear cuenta":"Ingresar";
+  $("#pw").autocomplete=registro?"new-password":"current-password";
+  $("#modo").textContent=registro?"Ya tengo contraseña: ingresar":"Primera vez: crear mi contraseña";
+  msgL("");
+};
+$("#f").onsubmit=function(e){
+  e.preventDefault();msgL("");
+  var em=$("#em").value.trim().toLowerCase(),pw=$("#pw").value;
+  if(em!==ADMIN){msgL("Este email no tiene acceso al panel.","err");return}
+  $("#lb").disabled=true;
+  var p=registro?sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href}}):sb.auth.signInWithPassword({email:em,password:pw});
+  p.then(function(r){
+    $("#lb").disabled=false;
+    if(r.error){msgL(r.error.message.indexOf("Invalid login")>-1?"Email o contraseña incorrectos.":r.error.message,"err");return}
+    if(registro&&!r.data.session){msgL("Listo. Revisá tu email, confirmá la cuenta y volvé a ingresar con tu contraseña.","ok");$("#modo").click();return}
+    iniciar();
+  });
+};
+$("#salir").onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
+
+function iniciar(){
+  sb.auth.getSession().then(function(r){
+    var s=r.data.session;
+    if(!s||(s.user.email||"").toLowerCase()!==ADMIN){$("#login").classList.remove("hide");$("#panel").classList.add("hide");$("#salir").classList.add("hide");return}
+    $("#login").classList.add("hide");$("#panel").classList.remove("hide");$("#salir").classList.remove("hide");
+    cargar();setInterval(cargar,15000);
+    sb.channel("ds").on("postgres_changes",{event:"*",schema:"public",table:"ds_pedidos"},cargar).subscribe();
+  });
+}
+
+/* ---------- datos ---------- */
+function cargar(){
+  var desde=new Date(Date.now()-35*864e5).toISOString();
+  sb.from("ds_pedidos").select("*").gte("created_at",desde).order("created_at",{ascending:false}).limit(500).then(function(r){
+    if(r.error){return}
+    pedidos=r.data;
+    var ids=pedidos.map(function(p){return p.id});
+    if(conocidos){
+      var nuevos=pedidos.filter(function(p){return p.estado==="nuevo"&&conocidos.indexOf(p.id)<0});
+      if(nuevos.length)avisar(nuevos.length);
+    }
+    conocidos=ids;
+    pintar();
+  });
+}
+function avisar(n){
+  try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(a.currentTime+.25)}catch(x){}
+  document.title="("+n+") Pedido nuevo · Don Salvatore";
+  setTimeout(function(){document.title="Panel de pedidos · Don Salvatore"},8000);
+}
+function setEstado(id,estado,extra){
+  var upd={estado:estado};
+  if(extra)upd.avisos=extra;
+  sb.from("ds_pedidos").update(upd).eq("id",id).then(function(r){if(!r.error)cargar()});
+}
+
+/* ---------- mensajes ---------- */
+function tel(t){
+  var d=String(t||"").replace(/\D/g,"");if(!d)return "";
+  if(d.indexOf("549")===0)return d;
+  if(d.indexOf("54")===0)return "549"+d.slice(2);
+  d=d.replace(/^0/,"");
+  var m=d.match(/^(\d{3,4})15(\d{6,7})$/);if(m)d=m[1]+m[2];
+  return "549"+d;
+}
+function wa(p,txt){return "https://wa.me/"+tel(p.telefono)+"?text="+encodeURIComponent(txt)}
+function resumenItems(p){return (p.items||[]).map(function(i){return "• "+i.q+" × "+i.n}).join("\n")}
+function pie(){return "\n━━━━━━━━━━━━━━\nEmpanadas caseras con alma de trattoria\n"+SITE}
+function mConfirmar(p){
+  var env=p.entrega!=="Retiro";
+  var L=["*DON SALVATORE · Pedido confirmado*","","¡Hola "+p.nombre+"! Recibimos tu pedido:",resumenItems(p),"","Total: "+money(p.total)+(env?" (más el envío, que te confirmamos según tu ubicación)":"")];
+  L.push((env?"Entrega: ":"Retiro: ")+(p.para_txt||"a coordinar"));
+  if(p.pago==="Transferencia")L.push("Pago por transferencia: te pasamos el alias cuando esté listo.");
+  L.push("","¡Gracias por elegirnos!");
+  return L.join("\n")+pie();
+}
+function mListo(p){
+  var env=p.entrega!=="Retiro",tr=p.pago==="Transferencia";
+  var L=["*DON SALVATORE · Pedido listo*","","¡Hola "+p.nombre+"! Tu pedido ya está listo "+(env?"y sale en camino.":"para retirar."),""];
+  L.push((tr?"Importe a transferir: ":"Importe a abonar en efectivo: ")+money(p.total)+(env?" (más el envío)":""));
+  if(tr){L.push("Alias: *"+ALIAS+"*");if(TITULAR)L.push("Titular: "+TITULAR);L.push("","Cuando transfieras, enviame el comprobante por acá.")}
+  else L.push("",env?"Recordá tener el efectivo a mano para cuando llegue.":"Te esperamos.");
+  L.push("¡Gracias por elegirnos!");
+  return L.join("\n")+pie();
+}
+function mCamino(p){return "*DON SALVATORE · En camino*\n\n¡Hola "+p.nombre+"! Tu pedido salió y llega en unos minutos. ¡Gracias por elegirnos!"+pie()}
+function mCosto(p){return "*DON SALVATORE · Costo de envío*\n\n¡Hola "+p.nombre+"! Con tu ubicación, el envío tiene un costo de $ ____. El total sería "+money(p.total)+" + envío. ¿Te parece bien?"+pie()}
+
+/* ---------- vista ---------- */
+function pintar(){
+  var hoy=dia(new Date()),sem=dia(new Date(Date.now()-6*864e5));
+  var act=pedidos.filter(function(p){return p.estado!=="cancelado"});
+  var vh=act.filter(function(p){return dia(new Date(p.created_at))===hoy});
+  var vs=act.filter(function(p){return dia(new Date(p.created_at))>=sem});
+  var s=function(a){return a.reduce(function(t,p){return t+p.total},0)};
+  var nuevos=pedidos.filter(function(p){return p.estado==="nuevo"}).length;
+  $("#stats").innerHTML=
+   '<div class="st"><b>'+vh.length+'</b><span>Pedidos hoy</span></div><div class="st"><b>'+money(s(vh))+'</b><span>Ventas de hoy</span></div>'+
+   '<div class="st"><b>'+vs.length+'</b><span>Pedidos, 7 días</span></div><div class="st"><b>'+money(s(vs))+'</b><span>Ventas, 7 días</span></div>';
+  var cnt=function(e){return pedidos.filter(function(p){return p.estado===e}).length};
+  var defs=[["hoy","Agenda de hoy",0],["nuevo","Nuevos",nuevos],["preparando","En preparación",cnt("preparando")],["listo","Listos",cnt("listo")],["entregado","Entregados",0],["todos","Todos",0]];
+  $("#tabs").innerHTML=defs.map(function(d){return '<button type="button" role="tab" class="tab" data-t="'+d[0]+'" aria-selected="'+(tab===d[0])+'">'+d[1]+(d[2]?'<i>'+d[2]+'</i>':'')+'</button>'}).join("");
+  var lista;
+  if(tab==="hoy"){lista=pedidos.filter(function(p){return claveP(p)===hoy&&p.estado!=="cancelado"&&p.estado!=="entregado"}).sort(function(a,b){return fechaP(a)-fechaP(b)})}
+  else if(tab==="todos"){lista=pedidos}
+  else lista=pedidos.filter(function(p){return p.estado===tab});
+  if(tab==="nuevo"||tab==="preparando"||tab==="listo")lista=lista.slice().sort(function(a,b){return (fechaP(a)||9e15)-(fechaP(b)||9e15)});
+  if(!lista.length){$("#lista").innerHTML='<p class="vacio">'+(tab==="hoy"?"No hay pedidos para entregar hoy.":"No hay pedidos en esta lista.")+'</p>';return}
+  var h="",ult="";
+  lista.forEach(function(p){
+    if(tab==="hoy"||tab==="nuevo"||tab==="preparando"||tab==="listo"){var k=claveP(p);if(k!==ult){ult=k;h+='<div class="dia">'+(k==="sin"?"Sin fecha (a coordinar)":diaLargo(k))+'</div>'}}
+    h+=card(p);
+  });
+  $("#lista").innerHTML=h;
+}
+function card(p){
+  var f=fechaP(p),env=p.entrega!=="Retiro";
+  var h='<article class="ped '+p.estado+'"><div class="top"><b>'+esc(p.nombre)+'</b><span class="hora">'+(f?hora(f)+" hs":"A coordinar")+'</span></div>';
+  h+='<div class="det"><span class="chip">'+esc(p.entrega)+'</span><span class="chip">'+esc(p.pago)+'</span><span class="chip">'+esc(p.estado)+'</span>'+(p.telefono?esc(p.telefono):"sin teléfono")+'</div>';
+  h+='<div class="items" style="white-space:pre-line">'+esc(resumenItems(p))+'</div>';
+  h+='<div class="top"><span class="det">'+p.cantidad+' empanadas'+(env?" · envío a confirmar":"")+'</span><span class="tot">'+money(p.total)+'</span></div>';
+  if(env&&p.direccion)h+='<div class="det">📍 '+esc(p.direccion)+(p.ubicacion?' · <a href="'+esc(p.ubicacion)+'" target="_blank" rel="noopener">ver mapa</a>':"")+'</div>';
+  if(p.obs)h+='<div class="det">📝 '+esc(p.obs)+'</div>';
+  h+='<div class="acc">';
+  var e=p.estado;
+  if(e==="nuevo")h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="preparando" data-av="confirmado" href="'+wa(p,mConfirmar(p))+'">Confirmar por WhatsApp</a><button class="alt" data-id="'+p.id+'" data-s="preparando" type="button">Pasar a preparación</button>';
+  if(e==="preparando")h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="listo" href="'+wa(p,mListo(p))+'">Avisar: pedido listo'+(p.pago==="Transferencia"?" + alias":"")+'</a><button class="alt" data-id="'+p.id+'" data-s="listo" type="button">Marcar listo</button>';
+  if(e==="listo"){
+    if(env)h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="camino" href="'+wa(p,mCamino(p))+'">Avisar: en camino</a>';
+    else h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="listo" href="'+wa(p,mListo(p))+'">Reenviar aviso de listo</a>';
+    h+='<button class="pri" data-id="'+p.id+'" data-s="entregado" type="button">Marcar entregado</button>';
+  }
+  if(env&&(e==="nuevo"||e==="preparando"))h+='<a class="btn alt" target="_blank" rel="noopener" href="'+wa(p,mCosto(p))+'">Pasar costo de envío</a>';
+  if(e!=="nuevo"&&e!=="cancelado"&&e!=="entregado")h+='<button class="alt" data-id="'+p.id+'" data-s="nuevo" type="button">Volver a nuevo</button>';
+  if(e!=="cancelado"&&e!=="entregado")h+='<button class="alt" data-id="'+p.id+'" data-s="cancelado" data-conf="1" type="button">Cancelar</button>';
+  return h+'</div></article>';
+}
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest(".tab");if(t){tab=t.dataset.t;pintar();return}
+  var b=ev.target.closest("[data-id]");if(!b)return;
+  if(b.dataset.conf&&!confirm("¿Cancelar este pedido?"))return;
+  var p=pedidos.filter(function(x){return x.id===b.dataset.id})[0];if(!p)return;
+  var av=null;
+  if(b.dataset.av){av=Object.assign({},p.avisos||{});av[b.dataset.av]=new Date().toISOString()}
+  setEstado(p.id,b.dataset.s,av); /* el enlace de WhatsApp se abre igual */
+});
+sb.auth.onAuthStateChange(function(e){if(e==="SIGNED_OUT")location.reload()});
+iniciar();
+</script>
+</body>
+</html>
