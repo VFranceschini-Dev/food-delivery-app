@@ -33,6 +33,10 @@ textarea{min-height:190px;resize:vertical;line-height:1.45}
 .seg label{flex:1;margin:0;text-align:center;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:11px 6px;cursor:pointer;font-weight:800}
 .seg input:checked+label{background:var(--pino);color:#fff;border-color:var(--pino)}
 .seg input:focus-visible+label{outline:2px solid var(--celeste-d);outline-offset:2px}
+.res{margin-top:16px;background:#e9f2ea;border:1.5px solid #b9d3bd;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.res b{display:block;color:var(--pino)}
+.agenda{display:block;text-align:center;background:var(--pino);color:#fff;border-radius:10px;padding:11px;font-weight:800;text-decoration:none}
+.hide{display:none!important}
 .hint{color:var(--mut);font-size:.84rem;margin-top:6px}
 .go{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--wa);color:#06260f;font:800 1.1rem Nunito,system-ui,sans-serif;border-radius:12px;padding:16px;text-decoration:none;margin-top:18px;box-shadow:0 4px 0 #14803c}
 .go svg{width:24px;height:24px}
@@ -57,6 +61,7 @@ textarea{min-height:190px;resize:vertical;line-height:1.45}
     <div class="hint">Si es envío, sumá el costo al importe.</div>
     <label>Forma de pago</label>
     <div class="seg"><input type="radio" name="p" id="p1" value="Transferencia" checked><label for="p1">Transferencia</label><input type="radio" name="p" id="p2" value="Efectivo"><label for="p2">Efectivo</label></div>
+    <div id="res" class="res hide"><div><b>Reserva</b><span id="rest"></span></div><a id="agenda" class="agenda" href="#" target="_blank" rel="noopener">Agendar en mi calendario</a></div>
     <label for="m">Mensaje</label>
     <textarea id="m"></textarea>
     <a class="go" id="go" href="#" target="_blank" rel="noopener">
@@ -84,7 +89,7 @@ function numero(s){
 function val(name){return document.querySelector("input[name="+name+"]:checked").value}
 function armar(){
   var nom=$("#n").value.trim(),imp=parseInt(digits($("#i").value),10)||0,env=val("e")==="Envío",tr=val("p")==="Transferencia";
-  var L=["¡Hola"+(nom?" "+nom:"")+"! 🥟 Tu pedido de Don Salvatore "+(env?"ya está listo y sale en camino.":"ya está listo para retirar.")];
+  var L=["*DON SALVATORE · Pedido listo*","","¡Hola"+(nom?" "+nom:"")+"! Tu pedido ya está listo "+(env?"y sale en camino.":"para retirar.")];
   L.push("");
   if(imp)L.push((tr?"Importe a transferir: ":"Importe a abonar en efectivo: ")+money(imp));
   if(tr){
@@ -96,7 +101,7 @@ function armar(){
     L.push("");
     L.push(env?"Recordá tener el efectivo a mano para cuando llegue.":"Te esperamos.");
   }
-  L.push("¡Gracias por elegirnos!");
+  L.push("¡Gracias por elegirnos!","━━━━━━━━━━━━━━","Empanadas caseras con alma de trattoria","https://don-salvatore.vercel.app/");
   $("#m").value=L.join("\n");
   enlace();
 }
@@ -114,13 +119,26 @@ $("#copy").addEventListener("click",function(){
   if(navigator.clipboard)navigator.clipboard.writeText($("#m").value).then(ok,function(){$("#m").select();document.execCommand("copy");ok()});
   else{$("#m").select();document.execCommand("copy");ok()}
 });
+/* Reserva: se agenda con Google Calendar */
+var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function pad(n){return ("0"+n).slice(-2)}
+function dtl(y,m,d,min){var t=new Date(Date.UTC(y,m-1,d,0,min));return t.getUTCFullYear()+pad(t.getUTCMonth()+1)+pad(t.getUTCDate())+"T"+pad(t.getUTCHours())+pad(t.getUTCMinutes())+"00"}
+function reserva(){
+  var d=q.get("d"),h=q.get("h");if(!d||h===null||h==="")return;
+  var a=d.split("-"),y=+a[0],m=+a[1],dd=+a[2],min=+h,wd=new Date(Date.UTC(y,m-1,dd)).getUTCDay();
+  var cuando=DIAS[wd]+" "+pad(dd)+"/"+pad(m)+" a las "+pad(Math.floor(min/60))+":"+pad(min%60)+" hs";
+  $("#rest").textContent=cuando;$("#res").classList.remove("hide");
+  var nom=q.get("n")||"cliente",imp=q.get("i")?" · "+money(parseInt(q.get("i"),10)||0):"";
+  var url="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Pedido Don Salvatore · "+nom)+"&dates="+dtl(y,m,dd,min)+"/"+dtl(y,m,dd,min+30)+"&ctz=America/Argentina/Buenos_Aires&details="+encodeURIComponent((q.get("e")||"Retiro")+imp+(q.get("p")?" · "+q.get("p"):""))+(q.get("a")?"&location="+encodeURIComponent(q.get("a")):"");
+  $("#agenda").href=url;
+}
 /* Datos que llegan desde el pedido del cliente */
 if(q.get("n"))$("#n").value=q.get("n");
 if(q.get("t"))$("#t").value=q.get("t");
 if(q.get("i"))$("#i").value=q.get("i");
 if(q.get("e")==="Envío")$("#e2").checked=true;
 if(q.get("p")==="Efectivo")$("#p2").checked=true;
-armar();
+armar();reserva();
 </script>
 </body>
 </html>

@@ -7,6 +7,17 @@
 <meta name="description" content="Empanadas caseras Don Salvatore. Armá tu pedido y envialo por WhatsApp.">
 <meta name="theme-color" content="#0c2015">
 <link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="Don Salvatore">
+<meta property="og:title" content="Don Salvatore · Empanadas caseras">
+<meta property="og:description" content="Empanadas caseras con alma de trattoria. Armá tu pedido y envialo por WhatsApp.">
+<meta property="og:url" content="https://don-salvatore.vercel.app/">
+<meta property="og:image" content="https://don-salvatore.vercel.app/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Don Salvatore, empanadas caseras">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -399,12 +410,13 @@ function bajarIcs(){
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar"}));a.download="pedido-don-salvatore.ics";document.body.appendChild(a);a.click();a.remove();
 }
 function listoUrl(sum,e){
-  var b=(location.protocol==="https:"?location.origin+location.pathname.replace(/[^\/]*$/,""):"https://don-salvatore.vercel.app/")+"listo.html";
-  var q=new URLSearchParams();
+  var q=new URLSearchParams(),cu=cuando();
   if($("#nom").value.trim())q.set("n",$("#nom").value.trim());
   if($("#tel").value.trim())q.set("t",$("#tel").value.trim());
   q.set("i",sum);q.set("p",$("#pago").value);q.set("e",e==="Envío a domicilio"?"Envío":"Retiro");
-  return b+"?"+q.toString();
+  if(cu){q.set("d",cu.y+"-"+pad(cu.m)+"-"+pad(cu.d));q.set("h",cu.min)}
+  if(e==="Envío a domicilio"&&$("#dir").value.trim())q.set("a",$("#dir").value.trim());
+  return siteUrl()+"listo.html?"+q.toString();
 }
 function render(){
   var h="";
@@ -414,24 +426,24 @@ function render(){
   });
   $("#grid").innerHTML=h;
 }
+function siteUrl(){return location.protocol==="https:"?location.origin+location.pathname.replace(/[^\/]*$/,""):"https://don-salvatore.vercel.app/"}
+var LIN="━━━━━━━━━━━━━━";
 function msg(){
-  var c=calc(),L=["¡Hola "+NOMBRE+"! Quiero hacer un pedido:",""];
+  var c=calc(),n=total(),ev=envio(),e=document.querySelector('input[name=ent]:checked').value,cu=cuando();
+  var L=["*DON SALVATORE · Comida casera*",siteUrl(),LIN,"¡Hola! Quiero hacer un pedido:","","*Pedido · "+n+" "+plural(n,"empanada","empanadas")+"*"];
   ITEMS.forEach(function(i){if(qty[i.id])L.push("• "+qty[i.id]+" × "+i.n)});
-  var n=total();L.push("","Total: "+n+" "+plural(n,"empanada","empanadas"));
-  c.lines.forEach(function(l){L.push("   "+l.t+": "+money(l.a))});
-  L.push("Importe: "+money(c.sum));
-  var ev=envio();
-  if(ev){L.push("Envío: costo a confirmar según mi ubicación")}
-  var e=document.querySelector('input[name=ent]:checked').value;
-  L.push("","Nombre: "+($("#nom").value.trim()||"—"));
+  L.push("","*Importe*");
+  c.lines.forEach(function(l){L.push(l.t+": "+money(l.a))});
+  if(ev)L.push("Envío: a confirmar según mi ubicación");
+  L.push("*"+(ev?"Subtotal: ":"Total: ")+money(c.sum)+"*","","*Datos*");
+  L.push("Nombre: "+($("#nom").value.trim()||"—"));
   if($("#tel").value.trim())L.push("WhatsApp: "+$("#tel").value.trim());
   L.push("Entrega: "+e);
   if(e==="Envío a domicilio"){L.push("Dirección: "+($("#dir").value.trim()||"—"));if(loc)L.push("Ubicación: "+loc)}
-  var cu=cuando();L.push("Para: "+(cu?cuandoTxt(cu):"a coordinar"));if(cu)L.push("Agendar: "+gcal(cu));
+  L.push("Para: "+(cu?cuandoTxt(cu):"a coordinar"));
   L.push("Pago: "+$("#pago").value);
   if($("#obs").value.trim())L.push("Aclaraciones: "+$("#obs").value.trim());
-  L.push("","Quedo atento a la confirmación. ¡Gracias!");
-  L.push("","Aviso de pedido listo (uso interno): "+listoUrl(c.sum,e));
+  L.push("","Quedo atento a la confirmación. ¡Gracias!",LIN,"_Gestionar este pedido (uso interno):_",listoUrl(c.sum,e));
   return L.join("\n");
 }
 function update(){
@@ -513,7 +525,7 @@ $("#mod").addEventListener("click",function(e){if(e.target===this)this.classList
 if(standalone())$("#instfoot").classList.add("hide");
 if(APPLINK||isiOS)showInst(APPLINK);
 function appUrl(){return (location.protocol==="https:"?location.origin+location.pathname:"https://don-salvatore.vercel.app/")+"?app=1"}
-$("#sharewa").href="https://wa.me/?text="+encodeURIComponent("¡Pedí las empanadas caseras de Don Salvatore! 🥟 Descargá la app y armá tu pedido acá: "+appUrl());
+$("#sharewa").href="https://wa.me/?text="+encodeURIComponent("*Don Salvatore* · Empanadas caseras con alma de trattoria\nDescargá la app y armá tu pedido:\n"+appUrl());
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){})}catch(x){}
 </script>
 </body>
