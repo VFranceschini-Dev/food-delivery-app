@@ -409,15 +409,6 @@ function bajarIcs(){
    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Empanadas Don Salvatore","TRIGGER:-PT30M","END:VALARM","END:VEVENT","END:VCALENDAR"];
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar"}));a.download="pedido-don-salvatore.ics";document.body.appendChild(a);a.click();a.remove();
 }
-function listoUrl(sum,e){
-  var q=new URLSearchParams(),cu=cuando();
-  if($("#nom").value.trim())q.set("n",$("#nom").value.trim());
-  if($("#tel").value.trim())q.set("t",$("#tel").value.trim());
-  q.set("i",sum);q.set("p",$("#pago").value);q.set("e",e==="Envío a domicilio"?"Envío":"Retiro");
-  if(cu){q.set("d",cu.y+"-"+pad(cu.m)+"-"+pad(cu.d));q.set("h",cu.min)}
-  if(e==="Envío a domicilio"&&$("#dir").value.trim())q.set("a",$("#dir").value.trim());
-  return siteUrl()+"listo.html?"+q.toString();
-}
 function render(){
   var h="";
   ITEMS.forEach(function(i){
@@ -443,7 +434,7 @@ function msg(){
   L.push("Para: "+(cu?cuandoTxt(cu):"a coordinar"));
   L.push("Pago: "+$("#pago").value);
   if($("#obs").value.trim())L.push("Aclaraciones: "+$("#obs").value.trim());
-  L.push("","Quedo atento a la confirmación. ¡Gracias!",LIN,"_Gestionar este pedido (uso interno):_",listoUrl(c.sum,e));
+  L.push("","Quedo atento a la confirmación. ¡Gracias!");
   return L.join("\n");
 }
 function update(){

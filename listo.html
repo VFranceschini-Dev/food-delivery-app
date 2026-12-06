@@ -24,7 +24,7 @@ h1{font:800 1.8rem "Playfair Display",serif;line-height:1.15}
 .panel{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 10px 28px rgba(60,30,10,.14)}
 label{display:block;font-weight:700;font-size:.92rem;margin:14px 0 6px}
 label:first-child{margin-top:0}
-input[type=text],input[type=tel],textarea{width:100%;background:#fff;color:var(--tx);border:1.5px solid var(--line);border-radius:10px;padding:12px;font:600 1rem Nunito,system-ui,sans-serif}
+input[type=text],input[type=tel],input[type=date],input[type=time],textarea{width:100%;background:#fff;color:var(--tx);border:1.5px solid var(--line);border-radius:10px;padding:12px;font:600 1rem Nunito,system-ui,sans-serif}
 input:focus,textarea:focus{outline:2px solid var(--celeste-d);border-color:transparent}
 textarea{min-height:190px;resize:vertical;line-height:1.45}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -61,6 +61,7 @@ textarea{min-height:190px;resize:vertical;line-height:1.45}
     <div class="hint">Si es envío, sumá el costo al importe.</div>
     <label>Forma de pago</label>
     <div class="seg"><input type="radio" name="p" id="p1" value="Transferencia" checked><label for="p1">Transferencia</label><input type="radio" name="p" id="p2" value="Efectivo"><label for="p2">Efectivo</label></div>
+    <div class="row"><div><label for="d">Día de la reserva</label><input id="d" type="date"></div><div><label for="h">Hora</label><input id="h" type="time"></div></div>
     <div id="res" class="res hide"><div><b>Reserva</b><span id="rest"></span></div><a id="agenda" class="agenda" href="#" target="_blank" rel="noopener">Agendar en mi calendario</a></div>
     <label for="m">Mensaje</label>
     <textarea id="m"></textarea>
@@ -124,14 +125,15 @@ var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 function pad(n){return ("0"+n).slice(-2)}
 function dtl(y,m,d,min){var t=new Date(Date.UTC(y,m-1,d,0,min));return t.getUTCFullYear()+pad(t.getUTCMonth()+1)+pad(t.getUTCDate())+"T"+pad(t.getUTCHours())+pad(t.getUTCMinutes())+"00"}
 function reserva(){
-  var d=q.get("d"),h=q.get("h");if(!d||h===null||h==="")return;
-  var a=d.split("-"),y=+a[0],m=+a[1],dd=+a[2],min=+h,wd=new Date(Date.UTC(y,m-1,dd)).getUTCDay();
-  var cuando=DIAS[wd]+" "+pad(dd)+"/"+pad(m)+" a las "+pad(Math.floor(min/60))+":"+pad(min%60)+" hs";
-  $("#rest").textContent=cuando;$("#res").classList.remove("hide");
-  var nom=q.get("n")||"cliente",imp=q.get("i")?" · "+money(parseInt(q.get("i"),10)||0):"";
-  var url="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Pedido Don Salvatore · "+nom)+"&dates="+dtl(y,m,dd,min)+"/"+dtl(y,m,dd,min+30)+"&ctz=America/Argentina/Buenos_Aires&details="+encodeURIComponent((q.get("e")||"Retiro")+imp+(q.get("p")?" · "+q.get("p"):""))+(q.get("a")?"&location="+encodeURIComponent(q.get("a")):"");
-  $("#agenda").href=url;
+  var d=$("#d").value,h=$("#h").value;
+  if(!d||!h){$("#res").classList.add("hide");return}
+  var a=d.split("-"),y=+a[0],m=+a[1],dd=+a[2],hh=h.split(":"),min=(+hh[0])*60+(+hh[1]),wd=new Date(Date.UTC(y,m-1,dd)).getUTCDay();
+  $("#rest").textContent=DIAS[wd]+" "+pad(dd)+"/"+pad(m)+" a las "+h+" hs";$("#res").classList.remove("hide");
+  var nom=$("#n").value.trim()||"cliente",imp=parseInt(digits($("#i").value),10)||0;
+  $("#agenda").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Pedido Don Salvatore · "+nom)+"&dates="+dtl(y,m,dd,min)+"/"+dtl(y,m,dd,min+30)+"&ctz=America/Argentina/Buenos_Aires&details="+encodeURIComponent(val("e")+(imp?" · "+money(imp):"")+" · "+val("p"));
 }
+["#d","#h","#n","#i"].forEach(function(x){$(x).addEventListener("input",reserva)});
+document.querySelectorAll("input[type=radio]").forEach(function(r){r.addEventListener("change",reserva)});
 /* Datos que llegan desde el pedido del cliente */
 if(q.get("n"))$("#n").value=q.get("n");
 if(q.get("t"))$("#t").value=q.get("t");
