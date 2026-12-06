@@ -132,7 +132,7 @@ textarea{min-height:76px;resize:vertical}
 .inst .top img{width:64px;height:64px;border-radius:16px;box-shadow:0 0 0 3px var(--sol),0 8px 18px rgba(0,0,0,.4);flex:none}
 .inst .top b{display:block;font:800 1.3rem "Playfair Display",serif;line-height:1.1}
 .inst .top small{color:#b9c9b4;font-size:.84rem}
-.inst h4{font:800 1.28rem "Playfair Display",serif;margin:16px 0 10px;line-height:1.2}
+.inst h4{font:800 1.28rem "Playfair Display",serif;margin:16px 0 16px;line-height:1.2}
 .inst ul{list-style:none;display:grid;gap:7px;margin-bottom:16px;font-size:.95rem}
 .inst li{display:flex;gap:10px;align-items:center}
 .inst li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--sol);color:var(--pino2);font-weight:800;font-size:.8rem;display:grid;place-items:center}
@@ -189,10 +189,9 @@ footer a{color:#f0d38a;font-weight:700}
   </div>
 </header>
 <aside class="inst" id="inst" aria-label="Instalar la app">
-  <div class="top"><img src="img/icon-192.png" alt=""><div><b>Don Salvatore</b><small>Empanadas caseras · App gratis</small></div></div>
-  <h4>Pedí en un toque, sin buscar el enlace</h4>
-  <ul><li>Tu pedido listo en segundos</li><li>Se abre directo desde tu pantalla de inicio</li><li>Gratis y sin ocupar espacio</li></ul>
-  <button type="button" id="instbtn">Instalar gratis</button>
+  <div class="top"><img src="img/icon-192.png" alt=""><div><b>Don Salvatore</b><small>Empanadas caseras</small></div></div>
+  <h4>Descargá la app y pedí más rápido</h4>
+  <button type="button" id="instbtn">Descargar la app</button>
   <button type="button" id="instx">Ahora no</button>
 </aside>
 
@@ -282,7 +281,7 @@ footer a{color:#f0d38a;font-weight:700}
   <div style="margin-top:6px">Instagram <a href="https://www.instagram.com/don_salvatore.ok/" target="_blank" rel="noopener">@don_salvatore.ok</a></div>
   <div style="margin-top:6px">Lun a vie 20:00 a 23:30 hs · Sáb y dom 20:30 a 00:00 hs</div>
   <div>WhatsApp <a id="f1" href="#" target="_blank" rel="noopener"></a></div>
-  <div id="instfoot" style="margin-top:14px"><a href="#" id="instlink">📲 Instalar la app en mi celular</a></div>
+  <div id="instfoot" style="margin-top:14px"><a href="#" id="instlink">📲 Descargar la app</a></div>
   <div style="margin-top:16px;font-size:.85rem;opacity:.9">Página web desarrollada por <a href="https://aditron.com.ar" target="_blank" rel="noopener">Aditron<sup style="font-size:.6em">®</sup></a></div>
   <div style="margin-top:10px;font-size:.78rem;opacity:.7">© <span id="yr">2026</span> Don Salvatore. Todos los derechos reservados.</div>
 </footer>
@@ -448,7 +447,7 @@ $("#instx").addEventListener("click",function(){hideInst();try{localStorage.setI
 $("#modx").addEventListener("click",function(){$("#mod").classList.add("hide")});
 $("#mod").addEventListener("click",function(e){if(e.target===this)this.classList.add("hide")});
 if(standalone())$("#instfoot").classList.add("hide");
-if(isiOS){showInst();$("#instbtn").textContent="Ver cómo instalar"}
+if(isiOS){showInst();}
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){})}catch(x){}
 </script>
 </body>
