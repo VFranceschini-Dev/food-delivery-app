@@ -104,7 +104,7 @@ h2::after{content:"";display:block;width:120px;height:6px;margin-top:12px;border
 .sum .empty{color:var(--mut);padding:10px 0}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:1.15rem;margin-top:8px}
 label{display:block;font-weight:700;font-size:.92rem;margin:14px 0 6px}
-input[type=text],input[type=tel],textarea,select{width:100%;background:#fff;color:var(--tx);border:1.5px solid var(--line);border-radius:10px;padding:12px;font:600 1rem Nunito,system-ui,sans-serif}
+input[type=text],input[type=tel],input[type=date],textarea,select{width:100%;background:#fff;color:var(--tx);border:1.5px solid var(--line);border-radius:10px;padding:12px;font:600 1rem Nunito,system-ui,sans-serif}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--celeste-d);border-color:transparent}
 textarea{min-height:76px;resize:vertical}
 .seg{display:flex;gap:8px}
@@ -118,6 +118,9 @@ textarea{min-height:76px;resize:vertical}
 .alt{text-align:center;margin-top:10px;color:var(--mut);font-size:.9rem}
 .alt a{color:var(--celeste-d);font-weight:700}
 .hide{display:none!important}
+.when{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+.wa2{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:var(--celeste-d);border:2px solid var(--celeste-d);border-radius:12px;padding:13px;font:800 1rem Nunito,system-ui,sans-serif;text-decoration:none;margin-top:12px}
+.wa2[aria-disabled=true]{opacity:.45;pointer-events:none}
 .locbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;background:#fff;color:var(--celeste-d);border:2px solid var(--celeste-d);border-radius:10px;padding:12px;font:800 .98rem Nunito,system-ui,sans-serif;cursor:pointer}
 .locbtn.ok{background:var(--celeste-d);color:#fff}
 .note{color:var(--mut);font-size:.86rem;margin-top:8px}
@@ -259,8 +262,9 @@ footer a{color:#f0d38a;font-weight:700}
         <button type="button" class="locbtn" id="locbtn">📍 Compartir mi ubicación</button>
         <div class="note" id="locnote">Con tu ubicación calculamos el costo del envío. También podés mandarla desde WhatsApp después de enviar el pedido.</div>
       </div>
-      <label for="hor">¿Para cuándo?</label>
-      <input id="hor" type="text" placeholder="Hoy a las 21:00, mañana al mediodía…">
+      <label for="fec">¿Para cuándo?</label>
+      <div class="when"><input id="fec" type="date" aria-label="Día"><select id="hor" aria-label="Hora"></select></div>
+      <div class="note">Atendemos lunes a viernes de 20:00 a 23:30 hs y sábados y domingos de 20:30 a 00:00 hs.</div>
       <label for="pago">Forma de pago</label>
       <select id="pago"><option>Efectivo</option><option>Transferencia</option><option>A confirmar</option></select>
       <label for="obs">Aclaraciones (opcional)</label>
@@ -268,6 +272,7 @@ footer a{color:#f0d38a;font-weight:700}
       <a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.52.07-1.17.1-1.9-.12a17 17 0 0 1-1.72-.64c-3-1.3-4.96-4.33-5.1-4.53-.15-.2-1.22-1.62-1.22-3.1s.77-2.2 1.05-2.5c.27-.3.6-.37.8-.37h.57c.18 0 .43-.07.67.5.25.6.85 2.07.92 2.22.08.15.13.32.03.52-.1.2-.15.32-.3.5l-.45.52c-.15.15-.3.31-.13.6.18.3.78 1.28 1.67 2.07 1.15 1 2.1 1.33 2.4 1.48.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.82 2.02.97.3.15.5.22.57.35.08.12.08.72-.17 1.42Z"/></svg>
         Enviar pedido por WhatsApp</a>
+      <a class="wa2" id="cal" href="#" aria-disabled="true">📅 Guardar en mi calendario</a>
       <div class="alt" id="alt"></div>
     </div>
   </div>
@@ -281,7 +286,7 @@ footer a{color:#f0d38a;font-weight:700}
   <div style="margin-top:6px">Instagram <a href="https://www.instagram.com/don_salvatore.ok/" target="_blank" rel="noopener">@don_salvatore.ok</a></div>
   <div style="margin-top:6px">Lun a vie 20:00 a 23:30 hs · Sáb y dom 20:30 a 00:00 hs</div>
   <div>WhatsApp <a id="f1" href="#" target="_blank" rel="noopener"></a></div>
-  <div id="instfoot" style="margin-top:14px"><a href="#" id="instlink">📲 Descargar la app</a></div>
+  <div id="instfoot" style="margin-top:14px"><a href="#" id="instlink">📲 Descargar la app</a> · <a href="#" id="sharewa" target="_blank" rel="noopener">💬 Compartir por WhatsApp</a></div>
   <div style="margin-top:16px;font-size:.85rem;opacity:.9">Página web desarrollada por <a href="https://aditron.com.ar" target="_blank" rel="noopener">Aditron<sup style="font-size:.6em">®</sup></a></div>
   <div style="margin-top:10px;font-size:.78rem;opacity:.7">© <span id="yr">2026</span> Don Salvatore. Todos los derechos reservados.</div>
 </footer>
@@ -349,6 +354,48 @@ function estado(){
   else txt="Cerrado · mañana abrimos a las "+f(h((di+1)%7)[0]);
   var el=$("#state");if(el){el.classList.toggle("on",on);el.querySelector("span").textContent=txt}
 }
+var TZ="America/Argentina/Buenos_Aires",DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function pad(n){return ("0"+n).slice(-2)}
+function hm(t){t=t%1440;return pad(Math.floor(t/60))+":"+pad(t%60)}
+function hoyAR(){return new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(new Date())}
+function ahoraMin(){var o={};new Intl.DateTimeFormat("en-US",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value});return (+o.hour%24)*60+(+o.minute)}
+function sumDias(f,n){var a=f.split("-"),t=new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+n));return t.getUTCFullYear()+"-"+pad(t.getUTCMonth()+1)+"-"+pad(t.getUTCDate())}
+function horarios(f){
+  if(!f)return [];
+  var a=f.split("-"),wd=new Date(Date.UTC(+a[0],+a[1]-1,+a[2])).getUTCDay(),r=(wd===0||wd===6)?[1230,1425]:[1200,1395],out=[];
+  for(var t=r[0];t<=r[1];t+=15)out.push(t);
+  if(f===hoyAR()){var lim=ahoraMin()+30;out=out.filter(function(t){return t>=lim})}
+  return out;
+}
+function llenarHoras(){
+  var sl=horarios($("#fec").value),prev=$("#hor").value;
+  $("#hor").innerHTML=sl.length?sl.map(function(t){return '<option value="'+t+'">'+hm(t)+' hs</option>'}).join(""):'<option value="">Sin horarios: elegí otro día</option>';
+  if(prev&&sl.indexOf(+prev)>-1)$("#hor").value=prev;
+}
+function cuando(){
+  var f=$("#fec").value,h=$("#hor").value;if(!f||!h)return null;
+  var a=f.split("-"),y=+a[0],m=+a[1],d=+a[2];
+  return {y:y,m:m,d:d,min:+h,wd:new Date(Date.UTC(y,m-1,d)).getUTCDay()};
+}
+function cuandoTxt(c){return DIAS[c.wd]+" "+pad(c.d)+"/"+pad(c.m)+" a las "+hm(c.min)+" hs"}
+function dt(c,add,utc){var t=new Date(Date.UTC(c.y,c.m-1,c.d,0,c.min+add+(utc?180:0)));return t.getUTCFullYear()+pad(t.getUTCMonth()+1)+pad(t.getUTCDate())+"T"+pad(t.getUTCHours())+pad(t.getUTCMinutes())+"00"+(utc?"Z":"")}
+function nombreCli(){return $("#nom").value.trim()||"cliente"}
+function detalle(){
+  var n=total(),e=document.querySelector('input[name=ent]:checked').value;
+  return n+" "+plural(n,"empanada","empanadas")+" · "+money(calc().sum)+" · "+e;
+}
+function gcal(c){
+  var e=document.querySelector('input[name=ent]:checked').value==="Envío a domicilio";
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Pedido Don Salvatore · "+nombreCli())+"&dates="+dt(c,0)+"/"+dt(c,30)+"&ctz="+TZ+"&details="+encodeURIComponent(detalle())+(e&&$("#dir").value.trim()?"&location="+encodeURIComponent($("#dir").value.trim()):"");
+}
+function bajarIcs(){
+  var c=cuando();if(!c||!total())return;
+  var e=document.querySelector('input[name=ent]:checked').value==="Envío a domicilio";
+  var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Don Salvatore//Pedido//ES","BEGIN:VEVENT","UID:"+Date.now()+"@don-salvatore","DTSTAMP:"+dt({y:+hoyAR().slice(0,4),m:+hoyAR().slice(5,7),d:+hoyAR().slice(8,10),min:ahoraMin()},0,true),
+   "DTSTART:"+dt(c,0,true),"DTEND:"+dt(c,30,true),"SUMMARY:"+(e?"Recibir":"Retirar")+" empanadas · Don Salvatore","DESCRIPTION:"+detalle()+" · WhatsApp "+PHONES[0].n,
+   "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Empanadas Don Salvatore","TRIGGER:-PT30M","END:VALARM","END:VEVENT","END:VCALENDAR"];
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar"}));a.download="pedido-don-salvatore.ics";document.body.appendChild(a);a.click();a.remove();
+}
 function render(){
   var h="";
   ITEMS.forEach(function(i){
@@ -369,7 +416,7 @@ function msg(){
   L.push("","Nombre: "+($("#nom").value.trim()||"—"));
   L.push("Entrega: "+e);
   if(e==="Envío a domicilio"){L.push("Dirección: "+($("#dir").value.trim()||"—"));if(loc)L.push("Ubicación: "+loc)}
-  L.push("Para: "+($("#hor").value.trim()||"a coordinar"));
+  var cu=cuando();L.push("Para: "+(cu?cuandoTxt(cu):"a coordinar"));if(cu)L.push("Agendar: "+gcal(cu));
   L.push("Pago: "+$("#pago").value);
   if($("#obs").value.trim())L.push("Aclaraciones: "+$("#obs").value.trim());
   L.push("","Quedo atento a la confirmación. ¡Gracias!");
@@ -398,6 +445,7 @@ function update(){
     if(ev)s+='<div class="tot" style="font-weight:600;font-size:.95rem"><span>Envío</span><span>a confirmar</span></div>';
     s+='<div class="tot" style="margin-top:12px"><span>'+(ev?"Subtotal":"Total")+'</span><span>'+money(tt)+'</span></div>';}
   $("#sum").innerHTML=s;
+  var cb=$("#cal");cb.setAttribute("aria-disabled",(n&&cuando())?"false":"true");
   var wa=$("#wa");wa.setAttribute("aria-disabled",n?"false":"true");
   wa.href="https://wa.me/"+PHONES[0].w+"?text="+encodeURIComponent(msg());
   $("#alt").innerHTML=PHONES[1]?'¿Preferís el otro número? <a target="_blank" rel="noopener" href="https://wa.me/'+PHONES[1].w+'?text='+encodeURIComponent(msg())+'">Enviar a '+PHONES[1].n+'</a>':"";
@@ -411,6 +459,10 @@ document.addEventListener("click",function(e){
 document.querySelectorAll("input,select,textarea").forEach(function(el){el.addEventListener("input",function(){
   if(el.name==="ent")$("#dirw").classList.toggle("hide",document.querySelector('input[name=ent]:checked').value!=="Envío a domicilio");
   update();});});
+$("#fec").addEventListener("change",function(){llenarHoras();update()});
+$("#fec").addEventListener("input",function(){llenarHoras();update()});
+$("#cal").addEventListener("click",function(e){e.preventDefault();bajarIcs()});
+(function(){var t0=hoyAR();$("#fec").min=t0;$("#fec").max=sumDias(t0,30);$("#fec").value=horarios(t0).length?t0:sumDias(t0,1);llenarHoras()})();
 $("#locbtn").addEventListener("click",function(){
   var b=$("#locbtn"),n=$("#locnote");
   if(!navigator.geolocation){n.textContent="Tu navegador no permite compartir la ubicación. Mandanosla desde WhatsApp para calcular el envío.";return}
@@ -424,13 +476,13 @@ PHONES.forEach(function(p,i){var a=$("#f"+(i+1));if(a){a.textContent=p.n;a.href=
 $("#yr").textContent=new Date().getFullYear();
 fillPrices();render();update();estado();setInterval(estado,60000);
 /* ===== Instalar como app ===== */
-var dp=null,SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>';
+var APPLINK=/[?&]app=1/.test(location.search),dp=null,SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>';
 var isiOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 var iosSafari=isiOS&&!/crios|fxios|edgios/i.test(navigator.userAgent);
 function standalone(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
 function instDismissed(){try{var t=+localStorage.getItem("instx");return t&&Date.now()-t<6048e5}catch(x){return false}}
 var instT=null;
-function showInst(){if(standalone()||instDismissed())return;clearTimeout(instT);instT=setTimeout(function(){$("#inst").classList.add("show")},3500)}
+function showInst(f){if(standalone()||(!f&&instDismissed()))return;clearTimeout(instT);instT=setTimeout(function(){$("#inst").classList.add("show")},f?500:3500)}
 function hideInst(){clearTimeout(instT);$("#inst").classList.remove("show")}
 function openMod(t,steps){$("#modt").textContent=t;$("#modl").innerHTML=steps.map(function(x){return "<li>"+x+"</li>"}).join("");$("#mod").classList.remove("hide")}
 function instalar(){
@@ -439,7 +491,7 @@ function instalar(){
   else if(isiOS)openMod("Instalar en tu iPhone",["Tocá <b>Compartir</b> "+SHARE+" en la barra de abajo de Safari.","Deslizá y elegí <b>Agregar a inicio</b>.","Tocá <b>Agregar</b>. Ya queda el ícono de Don Salvatore."]);
   else openMod("Instalar la app",["Abrí el menú del navegador (<b>⋮</b> o <b>⋯</b>).","Elegí <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.","Confirmá. Ya queda el ícono de Don Salvatore."]);
 }
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;showInst()});
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;showInst(APPLINK)});
 window.addEventListener("appinstalled",function(){dp=null;hideInst();$("#instfoot").classList.add("hide")});
 $("#instbtn").addEventListener("click",instalar);
 $("#instlink").addEventListener("click",function(e){e.preventDefault();instalar()});
@@ -447,7 +499,9 @@ $("#instx").addEventListener("click",function(){hideInst();try{localStorage.setI
 $("#modx").addEventListener("click",function(){$("#mod").classList.add("hide")});
 $("#mod").addEventListener("click",function(e){if(e.target===this)this.classList.add("hide")});
 if(standalone())$("#instfoot").classList.add("hide");
-if(isiOS){showInst();}
+if(APPLINK||isiOS)showInst(APPLINK);
+function appUrl(){return (location.protocol==="https:"?location.origin+location.pathname:"https://don-salvatore.vercel.app/")+"?app=1"}
+$("#sharewa").href="https://wa.me/?text="+encodeURIComponent("¡Pedí las empanadas caseras de Don Salvatore! 🥟 Descargá la app y armá tu pedido acá: "+appUrl());
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){})}catch(x){}
 </script>
 </body>
