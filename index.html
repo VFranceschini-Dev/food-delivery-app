@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Don Salvatore · Empanadas caseras</title>
 <meta name="description" content="Empanadas caseras Don Salvatore. Armá tu pedido y envialo por WhatsApp.">
-<meta name="theme-color" content="#fbf3df">
+<meta name="theme-color" content="#0c2015">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -14,97 +14,144 @@
 <meta name="apple-mobile-web-app-title" content="Don Salvatore">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf3df;--bg2:#f3e7c9;--card:#fffaf0;--line:#dcc9a0;--tx:#2b1d14;--mut:#6e5b49;--gold:#b3211b;--gold2:#8f1913;--oro:#b8892b;--grn:#2f6b3a;--red:#b3211b;--wa:#25d366;--celeste:#74acdf;--celeste-d:#2f6ea8;--sol:#f6b40e}
+:root{--bg:#fbf3df;--bg2:#f3e7c9;--card:#fffaf0;--line:#dcc9a0;--tx:#2b1d14;--mut:#6e5b49;--red:#b3211b;--red2:#8f1913;--oro:#b8892b;--grn:#2f6b3a;--pino:#12301f;--pino2:#0c2015;--wa:#25d366;--celeste:#74acdf;--celeste-d:#2f6ea8;--sol:#f6b40e;--crema:#fbf3df}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{background:var(--bg);color:var(--tx);font-family:Nunito,system-ui,sans-serif;line-height:1.55;padding-bottom:84px}
-h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.15}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.12}
 a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
 .gingham{height:16px;background-color:#fff;background-image:linear-gradient(90deg,rgba(179,33,27,.55) 50%,transparent 50%),linear-gradient(rgba(179,33,27,.55) 50%,transparent 50%);background-size:16px 16px}
 .stripe{height:6px;background:linear-gradient(90deg,var(--grn) 0 33.3%,#fffaf0 33.3% 66.6%,var(--red) 66.6%)}
 .stripe.ar{height:12px;background:linear-gradient(var(--celeste) 0 33.3%,#fff 33.3% 66.6%,var(--celeste) 66.6%);position:relative}
 .stripe.ar::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--sol);box-shadow:0 0 0 2px #fff}
-header{position:sticky;top:0;z-index:20;background:rgba(251,243,223,.96);backdrop-filter:blur(8px);border-bottom:3px solid var(--celeste)}
-.hd{max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
-.hd img{width:52px;height:52px;display:block}
-.hd b{font-family:"Playfair Display",serif;font-size:1.2rem;display:block;line-height:1.1;color:var(--red);letter-spacing:.02em}
-.hd small{color:var(--mut);font-size:.78rem;font-style:italic}
+
+/* Cabecera */
+header{position:sticky;top:0;z-index:20;background:rgba(12,32,21,.96);backdrop-filter:blur(8px);border-bottom:3px solid var(--celeste)}
+.hd{max-width:1120px;margin:0 auto;padding:8px 18px;display:flex;align-items:center;gap:12px}
+.hd img{width:50px;height:50px;display:block}
+.hd b{font-family:"Playfair Display",serif;font-size:1.2rem;display:block;line-height:1.1;color:var(--crema)}
+.hd small{color:#b9c9b4;font-size:.78rem;font-style:italic}
 .hd .sp{flex:1}
-.cartbtn{white-space:nowrap;display:flex;align-items:center;gap:8px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 16px;font:800 .95rem Nunito,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.cartbtn{white-space:nowrap;display:flex;align-items:center;gap:8px;background:var(--red);color:#fff;border-radius:999px;padding:10px 16px;font:800 .95rem Nunito,system-ui,sans-serif;text-decoration:none}
 .cartbtn span{background:#fff;color:var(--red);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:.8rem;padding:0 6px}
-.hero{background:radial-gradient(800px 380px at 90% 0,rgba(184,137,43,.16),transparent),var(--bg);border-bottom:1px solid var(--line)}
-.hero .in{max-width:1080px;margin:0 auto;padding:44px 16px 46px;display:grid;gap:26px;grid-template-columns:1.1fr .9fr;align-items:center}
-.eyebrow{color:var(--celeste-d);font:italic 700 1.15rem "Playfair Display",serif;letter-spacing:.02em}
-.hero h1{font-size:clamp(2.1rem,6vw,3.5rem);font-weight:800;margin-top:4px}
-.hero h1 em{color:var(--red);font-style:italic}
-.hero p{color:var(--mut);font-size:1.08rem;margin:14px 0 22px;max-width:46ch}
-.btn{display:inline-block;background:var(--red);color:#fff;font:800 1rem Nunito,system-ui,sans-serif;border:0;border-radius:10px;padding:14px 24px;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 #7e130e}
-.btn.ghost{background:transparent;color:var(--tx);border:2px solid var(--celeste);box-shadow:none;margin-left:8px;padding:12px 22px}
-.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.badges span{border:1.5px solid var(--celeste);border-radius:999px;padding:5px 13px;font-size:.85rem;color:var(--celeste-d);font-weight:800;background:#fffaf0}
-.hero .pic{border-color:var(--celeste)!important;background-color:#fff;background-image:linear-gradient(90deg,rgba(179,33,27,.5) 50%,transparent 50%),linear-gradient(rgba(179,33,27,.5) 50%,transparent 50%);background-size:28px 28px;border:3px solid var(--oro);border-radius:22px;padding:22px;display:grid;place-items:center;box-shadow:0 18px 40px rgba(80,40,10,.22)}
-.hero .pic img{width:100%;max-width:400px;display:block;height:auto}
-main{max-width:1080px;margin:0 auto;padding:0 16px}
-section{padding:46px 0 6px}
-h2{font-size:clamp(1.7rem,4vw,2.3rem);margin:2px 0 6px;font-weight:800}
-h2::after{content:"";display:block;width:112px;height:6px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--grn) 0 25%,var(--red) 25% 50%,var(--celeste) 50% 75%,var(--sol) 75%)}
-.sub{color:var(--mut);margin:12px 0 22px}
-.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-.item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 22px rgba(80,40,10,.1);outline:1px solid rgba(116,172,223,.7);outline-offset:-7px}
-.item .ph{aspect-ratio:1/1;background:#1b1511;overflow:hidden}
+
+/* Portada */
+.hero{background:radial-gradient(900px 520px at 88% 30%,rgba(47,107,58,.6),transparent 70%),var(--pino);color:var(--crema)}
+.hero .in{max-width:1120px;margin:0 auto;padding:56px 18px 70px;display:grid;gap:44px;grid-template-columns:1.05fr .95fr;align-items:center}
+.eyebrow{color:var(--sol);font:italic 700 1.2rem "Playfair Display",serif}
+.hero h1{font-size:clamp(2.5rem,7vw,4.7rem);font-weight:800;letter-spacing:-.015em;line-height:1.03;margin-top:6px}
+.hero p{color:#d6dfcc;font-size:1.12rem;max-width:44ch;margin:20px 0 28px}
+.btn{display:inline-block;background:var(--red);color:#fff;font:800 1.05rem Nunito,system-ui,sans-serif;border-radius:12px;padding:16px 28px;text-decoration:none;box-shadow:0 4px 0 #6e0f0a}
+.btn.ghost{background:transparent;color:var(--crema);border:2px solid rgba(251,243,223,.5);box-shadow:none;margin-left:10px;padding:14px 24px}
+.pstrip{display:flex;margin-top:34px;max-width:540px;border:1px solid rgba(251,243,223,.28);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.18)}
+.pstrip div{flex:1;padding:13px 14px}
+.pstrip div+div{border-left:1px solid rgba(251,243,223,.28)}
+.pstrip b{display:block;font:800 1.5rem "Playfair Display",serif;color:var(--sol);line-height:1.1}
+.pstrip span{font-size:.82rem;color:#c7d4c0}
+.shot{position:relative;max-width:470px;margin-left:auto}
+.shot img.ph{width:100%;display:block;aspect-ratio:4/5;object-fit:cover;border-radius:24px;border:5px solid var(--crema);box-shadow:0 34px 70px rgba(0,0,0,.5)}
+.sello{position:absolute;left:-26px;bottom:34px;width:132px;height:132px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-content:center;text-align:center;transform:rotate(-9deg);box-shadow:0 0 0 4px var(--crema),0 14px 28px rgba(0,0,0,.45);line-height:1.1}
+.sello small{font-size:.74rem;font-weight:700}
+.sello b{font:800 1.4rem "Playfair Display",serif;display:block}
+
+/* Secciones */
+.sec{padding:60px 0 52px}
+h2{font-size:clamp(1.9rem,4.6vw,2.7rem);font-weight:800;margin:0 0 6px;letter-spacing:-.01em}
+h2::after{content:"";display:block;width:120px;height:6px;margin-top:12px;border-radius:3px;background:linear-gradient(90deg,var(--grn) 0 25%,var(--red) 25% 50%,var(--celeste) 50% 75%,var(--sol) 75%)}
+.sub{color:var(--mut);margin:14px 0 28px;max-width:62ch}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.item{background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 28px rgba(60,30,10,.12);border:3px solid transparent;transition:border-color .2s,box-shadow .2s}
+.item.on{border-color:var(--red);box-shadow:0 14px 34px rgba(179,33,27,.25)}
+.item .ph{position:relative;aspect-ratio:1/1;background:#1b1511;overflow:hidden}
 .item .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.item .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
-.item h3{font-size:1.25rem;color:var(--tx)}
-.item p{color:var(--mut);font-size:.92rem;flex:1}
-.item .pr{color:var(--red);font:800 1.05rem "Playfair Display",serif}
-.step{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
-.step .q{display:flex;align-items:center;gap:6px}
-.step button{width:40px;height:40px;border-radius:50%;border:2px solid var(--red);background:#fff;color:var(--red);font:800 1.3rem Nunito,system-ui,sans-serif;cursor:pointer;line-height:1}
-.step button:active{background:var(--red);color:#fff}
-.step output{min-width:34px;text-align:center;font-weight:800;font-size:1.15rem}
-.dz{margin-top:20px;background:#fffaf0;border:2px dashed var(--celeste);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;color:var(--mut)}
-.dz b{color:var(--celeste-d)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 8px 22px rgba(80,40,10,.08);outline:1px solid rgba(116,172,223,.65);outline-offset:-7px}
-.panel h3{font-size:1.25rem;color:var(--red);margin-bottom:4px}
-.cols{display:grid;gap:20px;align-items:start;grid-template-columns:1fr 1fr}
+.pp{position:absolute;left:12px;bottom:12px;background:var(--crema);color:var(--red);font:800 1.05rem "Playfair Display",serif;padding:5px 13px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.qb{position:absolute;right:12px;top:12px;min-width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font:800 1.15rem Nunito,sans-serif;display:none;place-items:center;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(0,0,0,.35)}
+.item.on .qb{display:grid}
+.item .bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.item h3{font-size:1.4rem}
+.item p{color:var(--mut);font-size:.95rem;flex:1}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:999px;padding:5px;margin-top:10px}
+.step button{width:44px;height:44px;border-radius:50%;border:0;background:var(--red);color:#fff;font:800 1.5rem Nunito,system-ui,sans-serif;cursor:pointer;line-height:1}
+.step button[data-a="-"]{background:#fff;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.step button:active{transform:scale(.94)}
+.step output{flex:1;text-align:center;font-weight:800;font-size:1.25rem}
+.dz{margin-top:26px;background:var(--pino);color:var(--crema);border-radius:16px;padding:18px 20px}
+.dz b{color:var(--sol)}
+.pbar{height:10px;background:rgba(251,243,223,.2);border-radius:99px;margin-top:12px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sol),#ffd466);border-radius:99px;transition:width .35s}
+
+/* Antes de pedir */
+.band{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:50px 0 54px}
+.band h2{font-size:clamp(1.6rem,4vw,2.2rem)}
+.tips{display:grid;gap:26px;grid-template-columns:repeat(3,1fr);margin-top:30px}
+.tip{display:flex;gap:16px;align-items:flex-start}
+.tip .ic{flex:none;width:56px;height:56px;border-radius:50%;background:var(--pino);color:var(--sol);display:grid;place-items:center}
+.tip .ic svg{width:27px;height:27px}
+.tip h3{font-size:1.2rem;color:var(--red);margin-bottom:3px}
+.tip p{color:var(--mut);font-size:.96rem}
+
+/* Pedido */
+.order{background:linear-gradient(180deg,var(--red2),#6f110c);color:#fff;padding:60px 0 68px}
+.order .sub{color:#f2d6d1}
+.cols{display:grid;gap:22px;align-items:start;grid-template-columns:1fr 1fr}
+.panel{background:var(--card);color:var(--tx);border-radius:18px;padding:22px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.panel h3{font-size:1.3rem;color:var(--red);margin-bottom:4px}
 .sum ul{list-style:none;margin:10px 0}
 .sum li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dotted var(--oro)}
 .sum .empty{color:var(--mut);padding:10px 0}
-.tot{display:flex;justify-content:space-between;font-weight:800;font-size:1.1rem;margin-top:8px}
-.note{color:var(--mut);font-size:.88rem;margin-top:8px}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:1.15rem;margin-top:8px}
 label{display:block;font-weight:700;font-size:.92rem;margin:14px 0 6px}
 input[type=text],input[type=tel],textarea,select{width:100%;background:#fff;color:var(--tx);border:1.5px solid var(--line);border-radius:10px;padding:12px;font:600 1rem Nunito,system-ui,sans-serif}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--oro);border-color:transparent}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--celeste-d);border-color:transparent}
 textarea{min-height:76px;resize:vertical}
 .seg{display:flex;gap:8px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label{flex:1;margin:0;text-align:center;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:11px 6px;cursor:pointer;font-weight:800}
-.seg input:checked+label{background:var(--red);color:#fff;border-color:var(--red)}
-.seg input:focus-visible+label{outline:2px solid var(--oro);outline-offset:2px}
-.wa{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--wa);color:#06260f;font:800 1.08rem Nunito,system-ui,sans-serif;border-radius:12px;padding:16px;text-decoration:none;margin-top:18px}
+.seg input:checked+label{background:var(--pino);color:#fff;border-color:var(--pino)}
+.seg input:focus-visible+label{outline:2px solid var(--celeste-d);outline-offset:2px}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--wa);color:#06260f;font:800 1.12rem Nunito,system-ui,sans-serif;border-radius:12px;padding:17px;text-decoration:none;margin-top:20px;box-shadow:0 4px 0 #14803c}
 .wa[aria-disabled=true]{opacity:.45;pointer-events:none}
-.wa svg{width:24px;height:24px}
+.wa svg{width:25px;height:25px}
 .alt{text-align:center;margin-top:10px;color:var(--mut);font-size:.9rem}
 .alt a{color:var(--celeste-d);font-weight:700}
 .hide{display:none!important}
-.info{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.info .panel p{color:var(--mut);font-size:.95rem}
-.ciao{text-align:center;margin:46px 0 0;font:italic 700 clamp(1.5rem,4vw,2rem) "Playfair Display",serif;color:var(--celeste-d)}
-footer{margin-top:20px;background:#1f3d2a;color:#e8dcc0;padding:30px 16px 34px;text-align:center;font-size:.92rem}
-footer img{width:110px;height:110px;margin-bottom:8px}
+
+/* Pie */
+footer{background:var(--pino2);color:#d9e0cf;padding:44px 18px 40px;text-align:center;font-size:.92rem}
+.ciao{font:italic 700 clamp(1.7rem,5vw,2.6rem) "Playfair Display",serif;color:var(--sol);margin-bottom:26px}
+footer img{width:104px;height:104px;margin-bottom:8px}
+footer b{color:var(--crema)}
 footer a{color:#f0d38a;font-weight:700}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(251,243,223,.97);border-top:3px solid var(--celeste);display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(12,32,21,.97);border-top:3px solid var(--celeste);display:none}
 .bar.on{display:block}
 .bar a{display:flex;justify-content:space-between;align-items:center;background:var(--red);color:#fff;border-radius:12px;padding:14px 18px;font-weight:800;text-decoration:none;max-width:560px;margin:0 auto}
-@media(max-width:760px){.hero .in{grid-template-columns:1fr}.hero .pic{max-width:340px;margin:0 auto}.cols{grid-template-columns:1fr}.btn.ghost{margin:10px 0 0}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.item .bd{padding:10px 10px 12px}.item h3{font-size:1.02rem}.item p{font-size:.82rem}.step button{width:36px;height:36px}}
-@media(max-width:330px){.grid{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+@media(max-width:820px){
+ .hero .in{grid-template-columns:1fr;gap:34px;padding:38px 18px 56px}
+ .shot{max-width:380px;margin:0 auto}
+ .sello{left:-8px;width:112px;height:112px}
+ .sello b{font-size:1.2rem}
+ .btn.ghost{margin:12px 0 0}
+ .cols{grid-template-columns:1fr}
+ .tips{grid-template-columns:1fr;gap:20px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+ .item .bd{padding:11px 11px 13px}
+ .item h3{font-size:1.1rem}
+ .item p{font-size:.84rem}
+ .step button{width:38px;height:38px;font-size:1.3rem}
+ .pp{font-size:.9rem;left:8px;bottom:8px}
+ .qb{min-width:34px;height:34px;font-size:1rem;right:8px;top:8px}
+ .sec{padding:46px 0 40px}
+}
+@media(max-width:340px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="gingham"></div><div class="stripe"></div><div class="stripe ar"></div>
+<div class="stripe"></div><div class="stripe ar"></div>
 <header>
   <div class="hd">
     <img src="img/badge-sm.png" alt="Don Salvatore">
@@ -117,25 +164,42 @@ footer a{color:#f0d38a;font-weight:700}
 <div class="hero"><div class="in">
   <div>
     <div class="eyebrow">Buon appetito</div>
-    <h1>Empanadas <em>caseras</em> que conquistan</h1>
-    <p>Recién hechas, con ingredientes seleccionados y el sabor de siempre. Elegí tus variedades, armá tu pedido y mandalo directo por WhatsApp.</p>
-    <a class="btn" href="#menu">Ver el menú</a><a class="btn ghost" href="#pedido">Mi pedido</a>
-    <div class="badges"><span>Caseras 100%</span><span>Recién hechas</span><span>Hechas con amor</span></div>
+    <h1>Empanadas caseras con alma de trattoria</h1>
+    <p>Recién hechas y bien rellenas. Elegí tus sabores, armá el pedido y mandalo directo por WhatsApp.</p>
+    <a class="btn" href="#menu">Elegir mis empanadas</a><a class="btn ghost" href="#pedido">Mi pedido</a>
+    <div class="pstrip">
+      <div><b data-p="u"></b><span>la unidad</span></div>
+      <div><b data-p="d"></b><span>docena, un sabor</span></div>
+      <div><b data-p="m"></b><span>Docena Mix</span></div>
+    </div>
   </div>
-  <div class="pic"><img src="img/badge.png" alt="Don Salvatore, comida casera"></div>
+  <div class="shot">
+    <img class="ph" src="img/hero.jpg" alt="Fuente de empanadas caseras de Don Salvatore">
+    <div class="sello"><small>Docena Mix</small><b data-p="m"></b><small>12 a elección</small></div>
+  </div>
 </div></div>
+<div class="gingham"></div>
 
-<main>
-<section id="menu">
-  <div class="eyebrow">Il nostro menù</div>
+<section class="sec" id="menu"><div class="wrap">
   <h2>Elegí tus sabores</h2>
-  <p class="sub">Elegí cuántas empanadas querés de cada variedad: $ 1.500 la unidad. Docena de un solo sabor $ 15.000 · Docena Mix (12 a elección) $ 17.000.</p>
+  <p class="sub">Sumá las que quieras de cada variedad. Cada 12 del mismo sabor es una docena, y cada 12 a elección es una Docena Mix.</p>
   <div class="grid" id="grid"></div>
-  <div class="dz"><div style="font-size:1.6rem">🥟</div><div id="dozen">Llevás <b>0 empanadas</b>. Cada 12 sabores a elección es una Docena Mix ($ 17.000).</div></div>
-</section>
+  <div class="dz"><div id="dozen"></div><div class="pbar"><i id="pfill"></i></div></div>
+</div></section>
 
-<section id="pedido">
-  <div class="eyebrow">Il tuo pedido</div>
+<section class="band"><div class="wrap">
+  <h2>Antes de pedir</h2>
+  <div class="tips">
+    <div class="tip"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></div>
+      <div><h3>Precios</h3><p>Unidad <span data-p="u"></span>. Docena de un solo sabor <span data-p="d"></span>. Docena Mix, 12 a elección, <span data-p="m"></span>.</p></div></div>
+    <div class="tip"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 016 0"/></svg></div>
+      <div><h3>Retiro y envío</h3><p>Elegí retiro o envío a domicilio. El horario y el costo del envío se coordinan por WhatsApp.</p></div></div>
+    <div class="tip"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+      <div><h3>Pedidos con anticipación</h3><p>Para eventos o cantidades grandes, avisanos con tiempo y lo dejamos listo.</p></div></div>
+  </div>
+</div></section>
+
+<section class="order" id="pedido"><div class="wrap">
   <h2>Completá y enviá por WhatsApp</h2>
   <p class="sub">Al tocar el botón se abre WhatsApp con tu pedido ya escrito. Solo tenés que enviarlo.</p>
   <div class="cols">
@@ -168,30 +232,18 @@ footer a{color:#f0d38a;font-weight:700}
       <div class="alt" id="alt"></div>
     </div>
   </div>
-</section>
+</div></section>
 
-<section>
-  <div class="eyebrow">Prima di ordinare</div>
-  <h2>Antes de pedir</h2>
-  <div class="info" style="margin-top:20px">
-    <div class="panel"><h3>Precios</h3><p>Unidad $ 1.500. Docena de un solo sabor $ 15.000. Docena Mix, 12 a elección, $ 17.000. El costo de envío se coordina por WhatsApp.</p></div>
-    <div class="panel"><h3>Retiro y envío</h3><p>Elegí retiro o envío a domicilio. Coordinamos horario y costo de envío por WhatsApp.</p></div>
-    <div class="panel"><h3>Pedidos con anticipación</h3><p>Para eventos o cantidades grandes, avisanos con tiempo y lo dejamos listo.</p></div>
-  </div>
-</section>
-</main>
-
-<div class="ciao">Buon appetito · ¡Buen provecho!</div>
-<div class="gingham" style="margin-top:34px"></div><div class="stripe ar"></div>
+<div class="gingham"></div><div class="stripe ar"></div>
 <footer>
+  <div class="ciao">Buon appetito · ¡Buen provecho!</div>
   <img src="img/badge-sm.png" alt="">
   <div><b>Don Salvatore · Comida casera</b></div>
   <div style="margin-top:6px">Instagram <a href="https://www.instagram.com/don_salvatore.ok/" target="_blank" rel="noopener">@don_salvatore.ok</a></div>
   <div>WhatsApp <a id="f1" href="#" target="_blank" rel="noopener"></a></div>
-  <div style="margin-top:14px;font-size:.82rem;opacity:.85">Página web desarrollada por <a href="https://aditron.com.ar" target="_blank" rel="noopener">Aditron · aditron.com.ar</a></div>
+  <div style="margin-top:16px;font-size:.82rem;opacity:.85">Página web desarrollada por <a href="https://aditron.com.ar" target="_blank" rel="noopener">Aditron · aditron.com.ar</a></div>
   <div style="margin-top:6px;font-size:.82rem;opacity:.85">Instagram <a href="https://www.instagram.com/aditron.tech/" target="_blank" rel="noopener">@aditron.tech</a></div>
   <div style="margin-top:10px;font-size:.78rem;opacity:.7">© <span id="yr">2026</span> Don Salvatore. Todos los derechos reservados.</div>
-  <script>document.getElementById("yr").textContent=new Date().getFullYear()</script>
 </footer>
 
 <div class="bar" id="bar"><a href="#pedido"><span id="barq">0 unidades</span><span>Continuar con mi pedido →</span></a></div>
@@ -209,7 +261,7 @@ var ITEMS=[
  {id:"arabes",  n:"Árabes",            d:"Carne macerada al limón, cebolla, morrón y especias.",                img:"img/arabes.jpg"},
  {id:"jyq",     n:"Jamón y queso",     d:"Suave cebolla, jamón y queso derretido.",                             img:"img/jamon.jpg"},
  {id:"cyq",     n:"Cebolla y queso",   d:"Suave cebolla salteada y queso derretido.",                           img:"img/cebolla.jpg"},
- {id:"humitas", n:"Humitas",           d:"Choclo cremoso, queso y morrón, con sabor a campo.", img:"img/humitas.jpg"}
+ {id:"humitas", n:"Humitas",           d:"Choclo cremoso, queso y morrón, con sabor a campo.",                  img:"img/humitas.jpg"}
 ];
 /* ======================================= */
 var qty={};ITEMS.forEach(function(i){qty[i.id]=0});
@@ -231,12 +283,15 @@ function calc(){
   if(u){var a3=u*P_UNIDAD;sum+=a3;lines.push({t:u+" "+plural(u,"unidad suelta","unidades sueltas")+" × "+money(P_UNIDAD),a:a3})}
   return {lines:lines,sum:sum};
 }
+function fillPrices(){
+  var v={u:P_UNIDAD,d:P_DOCENA,m:P_MIX};
+  document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=money(v[el.getAttribute("data-p")])});
+}
 function render(){
   var h="";
   ITEMS.forEach(function(i){
-    h+='<article class="item"><div class="ph"><img loading="lazy" src="'+i.img+'" alt="'+i.n+'"></div><div class="bd"><h3>'+i.n+'</h3><p>'+i.d+'</p>'+
-    '<div class="pr">'+money(P_UNIDAD)+' c/u</div>'+
-    '<div class="step" data-id="'+i.id+'"><div class="q"><button type="button" data-a="-" aria-label="Quitar una '+i.n+'">−</button><output aria-live="polite" id="q-'+i.id+'">0</output><button type="button" data-a="+" aria-label="Sumar una '+i.n+'">+</button></div></div></div></article>';
+    h+='<article class="item" id="it-'+i.id+'"><div class="ph"><img loading="lazy" src="'+i.img+'" alt="'+i.n+'"><span class="pp">'+money(P_UNIDAD)+'</span><span class="qb" id="b-'+i.id+'">0</span></div><div class="bd"><h3>'+i.n+'</h3><p>'+i.d+'</p>'+
+    '<div class="step" data-id="'+i.id+'"><button type="button" data-a="-" aria-label="Quitar una '+i.n+'">−</button><output aria-live="polite" id="q-'+i.id+'">0</output><button type="button" data-a="+" aria-label="Sumar una '+i.n+'">+</button></div></div></article>';
   });
   $("#grid").innerHTML=h;
 }
@@ -258,11 +313,20 @@ function msg(){
 }
 function update(){
   var n=total(),c=calc();
-  ITEMS.forEach(function(i){var o=$("#q-"+i.id);if(o)o.textContent=qty[i.id]});
+  ITEMS.forEach(function(i){
+    var o=$("#q-"+i.id);if(o)o.textContent=qty[i.id];
+    var b=$("#b-"+i.id);if(b)b.textContent=qty[i.id];
+    var it=$("#it-"+i.id);if(it)it.classList.toggle("on",qty[i.id]>0);
+  });
   $("#cnt").textContent=n;
   $("#barq").textContent=n?n+" "+plural(n,"empanada","empanadas")+" · "+money(c.sum):"0 empanadas";
   $("#bar").classList.toggle("on",n>0);
-  $("#dozen").innerHTML='Llevás <b>'+n+' '+plural(n,"empanada","empanadas")+'</b>'+(n?' · <b>'+money(c.sum)+'</b>':'')+'. Cada 12 sabores a elección es una Docena Mix ($ 17.000).';
+  var r=n%12,dz;
+  if(!n)dz='Sumá empanadas: cada 12 a elección es una <b>Docena Mix</b> por '+money(P_MIX)+'.';
+  else if(r===0)dz='<b>'+n+' '+plural(n,"empanada","empanadas")+'</b> · '+money(c.sum)+'. ¡Docena completa!';
+  else dz='<b>'+n+' '+plural(n,"empanada","empanadas")+'</b> · '+money(c.sum)+'. Te '+plural(12-r,"falta","faltan")+' '+(12-r)+' para completar la docena.';
+  $("#dozen").innerHTML=dz;
+  $("#pfill").style.width=(n&&r===0?100:r/12*100)+"%";
   var s="";
   if(!n)s='<div class="empty">Todavía no elegiste nada. Sumá empanadas desde el menú.</div>';
   else{s="<ul>";ITEMS.forEach(function(i){if(qty[i.id])s+="<li><span>"+qty[i.id]+" × "+i.n+"</span></li>"});s+="</ul>";
@@ -276,14 +340,15 @@ function update(){
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest(".step button");if(!b)return;
-  var id=b.parentNode.parentNode.getAttribute("data-id");
+  var id=b.parentNode.getAttribute("data-id");
   qty[id]=Math.max(0,Math.min(120,qty[id]+(b.getAttribute("data-a")==="+"?1:-1)));update();
 });
 document.querySelectorAll("input,select,textarea").forEach(function(el){el.addEventListener("input",function(){
   if(el.name==="ent")$("#dirw").classList.toggle("hide",document.querySelector('input[name=ent]:checked').value!=="Envío a domicilio");
   update();});});
 PHONES.forEach(function(p,i){var a=$("#f"+(i+1));if(a){a.textContent=p.n;a.href="https://wa.me/"+p.w}});
-render();update();
+$("#yr").textContent=new Date().getFullYear();
+fillPrices();render();update();
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){})}catch(x){}
 </script>
 </body>
