@@ -126,11 +126,19 @@ textarea{min-height:76px;resize:vertical}
 .state.on i{background:#4cd964;box-shadow:0 0 0 4px rgba(76,217,100,.25)}
 
 /* Instalar */
-.inst{background:var(--celeste);color:#0c2015;display:flex;align-items:center;gap:10px;padding:9px 14px;font-weight:700;font-size:.95rem}
-.inst .t{flex:1;line-height:1.25}
-.inst button{border:0;cursor:pointer;font:800 .92rem Nunito,system-ui,sans-serif}
-.inst #instbtn{background:var(--pino);color:#fff;border-radius:999px;padding:9px 18px;white-space:nowrap}
-.inst #instx{background:transparent;color:#0c2015;font-size:1.2rem;padding:4px 8px}
+.inst{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;max-width:440px;margin:0 auto;background:linear-gradient(160deg,var(--pino),#1f5231);color:var(--crema);border-radius:22px;padding:20px 20px 16px;box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 0 1px rgba(251,243,223,.2);transform:translateY(135%);visibility:hidden;transition:transform .55s cubic-bezier(.2,.8,.2,1),visibility 0s .55s}
+.inst.show{transform:none;visibility:visible;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.inst .top{display:flex;align-items:center;gap:14px}
+.inst .top img{width:64px;height:64px;border-radius:16px;box-shadow:0 0 0 3px var(--sol),0 8px 18px rgba(0,0,0,.4);flex:none}
+.inst .top b{display:block;font:800 1.3rem "Playfair Display",serif;line-height:1.1}
+.inst .top small{color:#b9c9b4;font-size:.84rem}
+.inst h4{font:800 1.28rem "Playfair Display",serif;margin:16px 0 10px;line-height:1.2}
+.inst ul{list-style:none;display:grid;gap:7px;margin-bottom:16px;font-size:.95rem}
+.inst li{display:flex;gap:10px;align-items:center}
+.inst li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--sol);color:var(--pino2);font-weight:800;font-size:.8rem;display:grid;place-items:center}
+.inst #instbtn{display:block;width:100%;background:var(--red);color:#fff;border:0;border-radius:14px;padding:15px;font:800 1.08rem Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 #6e0f0a}
+.inst #instx{display:block;margin:10px auto 0;background:transparent;border:0;color:#b9c9b4;font:700 .9rem Nunito,system-ui,sans-serif;cursor:pointer;padding:6px 12px}
+@media(min-width:600px){.inst{left:auto;right:24px;bottom:24px;margin:0;width:400px}}
 .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:end center;padding:16px}
 .modal .box{background:var(--card);color:var(--tx);border-radius:20px;padding:24px 22px;max-width:420px;width:100%}
 .modal h3{font-size:1.35rem;color:var(--red);margin-bottom:10px}
@@ -180,7 +188,13 @@ footer a{color:#f0d38a;font-weight:700}
     <a class="cartbtn" href="#pedido" aria-label="Ver mi pedido">Mi pedido <span id="cnt">0</span></a>
   </div>
 </header>
-<div class="inst hide" id="inst"><span class="t">📲 <b>Instalá la app</b> de Don Salvatore y pedí en un toque</span><button type="button" id="instbtn">Instalar</button><button type="button" id="instx" aria-label="Cerrar">✕</button></div>
+<aside class="inst" id="inst" aria-label="Instalar la app">
+  <div class="top"><img src="img/icon-192.png" alt=""><div><b>Don Salvatore</b><small>Empanadas caseras · App gratis</small></div></div>
+  <h4>Pedí en un toque, sin buscar el enlace</h4>
+  <ul><li>Tu pedido listo en segundos</li><li>Se abre directo desde tu pantalla de inicio</li><li>Gratis y sin ocupar espacio</li></ul>
+  <button type="button" id="instbtn">Instalar gratis</button>
+  <button type="button" id="instx">Ahora no</button>
+</aside>
 
 <div class="hero"><div class="in">
   <div>
@@ -416,8 +430,9 @@ var isiOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="
 var iosSafari=isiOS&&!/crios|fxios|edgios/i.test(navigator.userAgent);
 function standalone(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
 function instDismissed(){try{var t=+localStorage.getItem("instx");return t&&Date.now()-t<6048e5}catch(x){return false}}
-function showInst(){if(standalone()||instDismissed())return;$("#inst").classList.remove("hide")}
-function hideInst(){$("#inst").classList.add("hide")}
+var instT=null;
+function showInst(){if(standalone()||instDismissed())return;clearTimeout(instT);instT=setTimeout(function(){$("#inst").classList.add("show")},3500)}
+function hideInst(){clearTimeout(instT);$("#inst").classList.remove("show")}
 function openMod(t,steps){$("#modt").textContent=t;$("#modl").innerHTML=steps.map(function(x){return "<li>"+x+"</li>"}).join("");$("#mod").classList.remove("hide")}
 function instalar(){
   if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;hideInst()});return}
@@ -433,7 +448,7 @@ $("#instx").addEventListener("click",function(){hideInst();try{localStorage.setI
 $("#modx").addEventListener("click",function(){$("#mod").classList.add("hide")});
 $("#mod").addEventListener("click",function(e){if(e.target===this)this.classList.add("hide")});
 if(standalone())$("#instfoot").classList.add("hide");
-if(isiOS)setTimeout(showInst,1500);
+if(isiOS){showInst();$("#instbtn").textContent="Ver cómo instalar"}
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){})}catch(x){}
 </script>
 </body>
