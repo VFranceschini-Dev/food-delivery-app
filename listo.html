@@ -49,6 +49,9 @@ textarea{min-height:190px;resize:vertical;line-height:1.45}
   <h1>Pedido listo</h1>
   <p class="sub">Completá los datos y tocá el botón: se abre WhatsApp con el aviso escrito para tu cliente.</p>
   <div class="panel">
+    <label for="pega">Pegá acá el pedido que recibiste</label>
+    <textarea id="pega" rows="3" style="min-height:84px" placeholder="Mantené apretado el mensaje en WhatsApp, tocá Copiar y pegalo acá"></textarea>
+    <div class="hint">Los datos de abajo se completan solos. Si es envío, sumá el costo al importe.</div>
     <label for="n">Nombre del cliente</label>
     <input id="n" type="text" autocomplete="off" placeholder="Ana">
     <label for="t">WhatsApp del cliente</label>
@@ -134,6 +137,24 @@ function reserva(){
 }
 ["#d","#h","#n","#i"].forEach(function(x){$(x).addEventListener("input",reserva)});
 document.querySelectorAll("input[type=radio]").forEach(function(r){r.addEventListener("change",reserva)});
+/* Pegar el pedido recibido */
+function pegar(){
+  var t=$("#pega").value;
+  function g(re){var m=t.match(re);return m?m[1].trim():""}
+  var nom=g(/Nombre:\s*(.+)/),tel=g(/WhatsApp:\s*(.+)/),ent=g(/Entrega:\s*(.+)/),pago=g(/Pago:\s*(.+)/),imp=g(/total:\s*\$\s*([\d.,]+)/i),para=t.match(/Para:\s*\S+\s+(\d{1,2})\/(\d{1,2})\s+a las\s+(\d{1,2}):(\d{2})/);
+  if(nom&&nom!=="—")$("#n").value=nom;
+  if(tel)$("#t").value=tel;
+  if(imp)$("#i").value=digits(imp);
+  if(ent){var env=/env/i.test(ent);$("#e2").checked=env;$("#e1").checked=!env}
+  if(pago){var ef=/efectivo/i.test(pago);$("#p2").checked=ef;$("#p1").checked=!ef}
+  if(para){
+    var d=+para[1],m=+para[2],hoy=new Date(),y=hoy.getFullYear();
+    if(new Date(y,m-1,d+1)<hoy)y++;
+    $("#d").value=y+"-"+pad(m)+"-"+pad(d);$("#h").value=pad(+para[3])+":"+para[4];
+  }
+  armar();reserva();
+}
+$("#pega").addEventListener("input",pegar);
 /* Datos que llegan desde el pedido del cliente */
 if(q.get("n"))$("#n").value=q.get("n");
 if(q.get("t"))$("#t").value=q.get("t");
