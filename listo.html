@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c2015">
+<title>Pedido listo · Don Salvatore</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf3df;--card:#fffaf0;--line:#dcc9a0;--tx:#2b1d14;--mut:#6e5b49;--red:#b3211b;--pino:#12301f;--pino2:#0c2015;--wa:#25d366;--celeste:#74acdf;--celeste-d:#2f6ea8;--crema:#fbf3df}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:Nunito,system-ui,sans-serif;line-height:1.5;min-height:100vh}
+header{background:var(--pino2);color:var(--crema);border-bottom:3px solid var(--celeste);padding:12px 18px;display:flex;align-items:center;gap:12px}
+header img{width:46px;height:46px}
+header b{font:800 1.15rem "Playfair Display",serif;display:block;line-height:1.1}
+header small{color:#b9c9b4;font-style:italic;font-size:.8rem}
+main{max-width:520px;margin:0 auto;padding:24px 18px 48px}
+h1{font:800 1.8rem "Playfair Display",serif;line-height:1.15}
+.sub{color:var(--mut);margin:8px 0 18px}
+.panel{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 10px 28px rgba(60,30,10,.14)}
+label{display:block;font-weight:700;font-size:.92rem;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],input[type=tel],textarea{width:100%;background:#fff;color:var(--tx);border:1.5px solid var(--line);border-radius:10px;padding:12px;font:600 1rem Nunito,system-ui,sans-serif}
+input:focus,textarea:focus{outline:2px solid var(--celeste-d);border-color:transparent}
+textarea{min-height:190px;resize:vertical;line-height:1.45}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{flex:1;margin:0;text-align:center;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:11px 6px;cursor:pointer;font-weight:800}
+.seg input:checked+label{background:var(--pino);color:#fff;border-color:var(--pino)}
+.seg input:focus-visible+label{outline:2px solid var(--celeste-d);outline-offset:2px}
+.hint{color:var(--mut);font-size:.84rem;margin-top:6px}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--wa);color:#06260f;font:800 1.1rem Nunito,system-ui,sans-serif;border-radius:12px;padding:16px;text-decoration:none;margin-top:18px;box-shadow:0 4px 0 #14803c}
+.go svg{width:24px;height:24px}
+.copy{display:block;width:100%;margin-top:12px;background:#fff;color:var(--celeste-d);border:2px solid var(--celeste-d);border-radius:12px;padding:12px;font:800 .98rem Nunito,system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<header><img src="img/badge-sm.png" alt=""><div><b>Don Salvatore</b><small>Panel privado</small></div></header>
+<main>
+  <h1>Pedido listo</h1>
+  <p class="sub">Completá los datos y tocá el botón: se abre WhatsApp con el aviso escrito para tu cliente.</p>
+  <div class="panel">
+    <label for="n">Nombre del cliente</label>
+    <input id="n" type="text" autocomplete="off" placeholder="Ana">
+    <label for="t">WhatsApp del cliente</label>
+    <input id="t" type="tel" inputmode="tel" autocomplete="off" placeholder="3624 123456">
+    <div class="hint">Sin 0 ni 15. Si lo dejás vacío, elegís el contacto en WhatsApp.</div>
+    <div class="row">
+      <div><label for="i">Importe total ($)</label><input id="i" type="text" inputmode="numeric" placeholder="18000"></div>
+      <div><label>Entrega</label><div class="seg"><input type="radio" name="e" id="e1" value="Retiro" checked><label for="e1">Retiro</label><input type="radio" name="e" id="e2" value="Envío"><label for="e2">Envío</label></div></div>
+    </div>
+    <div class="hint">Si es envío, sumá el costo al importe.</div>
+    <label>Forma de pago</label>
+    <div class="seg"><input type="radio" name="p" id="p1" value="Transferencia" checked><label for="p1">Transferencia</label><input type="radio" name="p" id="p2" value="Efectivo"><label for="p2">Efectivo</label></div>
+    <label for="m">Mensaje</label>
+    <textarea id="m"></textarea>
+    <a class="go" id="go" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.52.07-1.17.1-1.9-.12a17 17 0 0 1-1.72-.64c-3-1.3-4.96-4.33-5.1-4.53-.15-.2-1.22-1.62-1.22-3.1s.77-2.2 1.05-2.5c.27-.3.6-.37.8-.37h.57c.18 0 .43-.07.67.5.25.6.85 2.07.92 2.22.08.15.13.32.03.52-.1.2-.15.32-.3.5l-.45.52c-.15.15-.3.31-.13.6.18.3.78 1.28 1.67 2.07 1.15 1 2.1 1.33 2.4 1.48.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.82 2.02.97.3.15.5.22.57.35.08.12.08.72-.17 1.42Z"/></svg>
+      <span id="gol">Enviar aviso por WhatsApp</span></a>
+    <button type="button" class="copy" id="copy">Copiar mensaje</button>
+  </div>
+</main>
+<script>
+/* ===== Configuración (editar acá) ===== */
+var ALIAS="don.salvatore.bru";
+var TITULAR="";   /* opcional: nombre del titular o la billetera, por ejemplo "Salvatore Pérez · Mercado Pago" */
+/* ======================================= */
+var $=function(s){return document.querySelector(s)};
+var q=new URLSearchParams(location.search);
+function money(n){return "$ "+n.toLocaleString("es-AR")}
+function digits(s){return (s||"").replace(/\D/g,"")}
+function numero(s){
+  var d=digits(s);if(!d)return "";
+  d=d.replace(/^0+/,"");
+  if(d.indexOf("549")===0)return d;
+  if(d.indexOf("54")===0)return "549"+d.slice(2);
+  return "549"+d;
+}
+function val(name){return document.querySelector("input[name="+name+"]:checked").value}
+function armar(){
+  var nom=$("#n").value.trim(),imp=parseInt(digits($("#i").value),10)||0,env=val("e")==="Envío",tr=val("p")==="Transferencia";
+  var L=["¡Hola"+(nom?" "+nom:"")+"! 🥟 Tu pedido de Don Salvatore "+(env?"ya está listo y sale en camino.":"ya está listo para retirar.")];
+  L.push("");
+  if(imp)L.push((tr?"Importe a transferir: ":"Importe a abonar en efectivo: ")+money(imp));
+  if(tr){
+    L.push("Alias: *"+ALIAS+"*");
+    if(TITULAR)L.push("Titular: "+TITULAR);
+    L.push("");
+    L.push(env?"Cuando transfieras, enviame el comprobante por acá y te lo mandamos enseguida.":"Cuando transfieras, enviame el comprobante por acá. Te esperamos.");
+  }else{
+    L.push("");
+    L.push(env?"Recordá tener el efectivo a mano para cuando llegue.":"Te esperamos.");
+  }
+  L.push("¡Gracias por elegirnos!");
+  $("#m").value=L.join("\n");
+  enlace();
+}
+function enlace(){
+  var n=numero($("#t").value),txt=encodeURIComponent($("#m").value);
+  $("#go").href="https://wa.me/"+(n?n:"")+"?text="+txt;
+  $("#gol").textContent=n?"Enviar aviso por WhatsApp":"Elegir contacto y enviar";
+}
+["#n","#t","#i"].forEach(function(s){$(s).addEventListener("input",armar)});
+document.querySelectorAll("input[type=radio]").forEach(function(r){r.addEventListener("change",armar)});
+$("#m").addEventListener("input",enlace);
+$("#copy").addEventListener("click",function(){
+  var b=this;
+  function ok(){b.textContent="Mensaje copiado ✓";setTimeout(function(){b.textContent="Copiar mensaje"},2000)}
+  if(navigator.clipboard)navigator.clipboard.writeText($("#m").value).then(ok,function(){$("#m").select();document.execCommand("copy");ok()});
+  else{$("#m").select();document.execCommand("copy");ok()}
+});
+/* Datos que llegan desde el pedido del cliente */
+if(q.get("n"))$("#n").value=q.get("n");
+if(q.get("t"))$("#t").value=q.get("t");
+if(q.get("i"))$("#i").value=q.get("i");
+if(q.get("e")==="Envío")$("#e2").checked=true;
+if(q.get("p")==="Efectivo")$("#p2").checked=true;
+armar();
+</script>
+</body>
+</html>

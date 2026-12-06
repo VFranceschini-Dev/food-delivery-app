@@ -251,6 +251,8 @@ footer a{color:#f0d38a;font-weight:700}
       <h3>Tus datos</h3>
       <label for="nom">Nombre</label>
       <input id="nom" type="text" autocomplete="name" placeholder="Tu nombre">
+      <label for="tel">Tu WhatsApp (opcional)</label>
+      <input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Para avisarte cuando esté listo">
       <label>¿Cómo lo querés?</label>
       <div class="seg" role="radiogroup" aria-label="Entrega">
         <input type="radio" name="ent" id="e1" value="Retiro en el local" checked><label for="e1">Retiro</label>
@@ -396,6 +398,14 @@ function bajarIcs(){
    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Empanadas Don Salvatore","TRIGGER:-PT30M","END:VALARM","END:VEVENT","END:VCALENDAR"];
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar"}));a.download="pedido-don-salvatore.ics";document.body.appendChild(a);a.click();a.remove();
 }
+function listoUrl(sum,e){
+  var b=(location.protocol==="https:"?location.origin+location.pathname.replace(/[^\/]*$/,""):"https://don-salvatore.vercel.app/")+"listo.html";
+  var q=new URLSearchParams();
+  if($("#nom").value.trim())q.set("n",$("#nom").value.trim());
+  if($("#tel").value.trim())q.set("t",$("#tel").value.trim());
+  q.set("i",sum);q.set("p",$("#pago").value);q.set("e",e==="Envío a domicilio"?"Envío":"Retiro");
+  return b+"?"+q.toString();
+}
 function render(){
   var h="";
   ITEMS.forEach(function(i){
@@ -414,12 +424,14 @@ function msg(){
   if(ev){L.push("Envío: costo a confirmar según mi ubicación")}
   var e=document.querySelector('input[name=ent]:checked').value;
   L.push("","Nombre: "+($("#nom").value.trim()||"—"));
+  if($("#tel").value.trim())L.push("WhatsApp: "+$("#tel").value.trim());
   L.push("Entrega: "+e);
   if(e==="Envío a domicilio"){L.push("Dirección: "+($("#dir").value.trim()||"—"));if(loc)L.push("Ubicación: "+loc)}
   var cu=cuando();L.push("Para: "+(cu?cuandoTxt(cu):"a coordinar"));if(cu)L.push("Agendar: "+gcal(cu));
   L.push("Pago: "+$("#pago").value);
   if($("#obs").value.trim())L.push("Aclaraciones: "+$("#obs").value.trim());
   L.push("","Quedo atento a la confirmación. ¡Gracias!");
+  L.push("","Aviso de pedido listo (uso interno): "+listoUrl(c.sum,e));
   return L.join("\n");
 }
 function update(){
