@@ -75,7 +75,7 @@ input[type=email],input[type=password]{width:100%;background:#fff;border:1.5px s
     <p id="ls">Acceso solo para la administración.</p>
     <form id="f" autocomplete="on">
       <label for="em">Email</label>
-      <input type="email" id="em" autocomplete="username" required value="donsalvatore.trattoria@gmail.com">
+      <input type="email" id="em" autocomplete="username" required>
       <label for="pw">Contraseña</label>
       <input type="password" id="pw" autocomplete="current-password" minlength="8" required>
       <button class="pri" type="submit" id="lb">Ingresar</button>
@@ -91,15 +91,14 @@ input[type=email],input[type=password]{width:100%;background:#fff;border:1.5px s
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script>
-var SB_URL="https://dqglmiqdwugqknwrucex.supabase.co",SB_KEY="sb_publishable_xWn1kLDr9oQRVSp93H5_Pg_VVDwjnSV";
-var ADMIN="donsalvatore.trattoria@gmail.com",ALIAS="don.salvatore.bru",TITULAR="";
-var SITE="https://don-salvatore.vercel.app/";
 var sb=supabase.createClient(SB_URL,SB_KEY);
 var $=function(s){return document.querySelector(s)};
 var money=function(n){return "$ "+Number(n).toLocaleString("es-AR")};
 var TZ="America/Argentina/Buenos_Aires";
-var pedidos=[],tab="hoy",registro=false,conocidos=null;
+var pedidos=[],tab="hoy",registro=false,conocidos=null,errCarga="";
+$("#em").value=ADMIN;
 
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function dia(d){return new Intl.DateTimeFormat("sv-SE",{timeZone:TZ}).format(d)} /* yyyy-mm-dd */
@@ -148,8 +147,9 @@ function iniciar(){
 function cargar(){
   var desde=new Date(Date.now()-35*864e5).toISOString();
   sb.from("ds_pedidos").select("*").gte("created_at",desde).order("created_at",{ascending:false}).limit(500).then(function(r){
-    if(r.error){return}
-    pedidos=r.data;
+    if(r.error){errCarga=r.error.message||"error";pintar();return}
+    errCarga="";
+    pedidos=r.data.map(function(p){if(!p.estado)p.estado="nuevo";return p});
     var ids=pedidos.map(function(p){return p.id});
     if(conocidos){
       var nuevos=pedidos.filter(function(p){return p.estado==="nuevo"&&conocidos.indexOf(p.id)<0});
@@ -221,7 +221,9 @@ function pintar(){
   else if(tab==="todos"){lista=pedidos}
   else lista=pedidos.filter(function(p){return p.estado===tab});
   if(tab==="nuevo"||tab==="preparando"||tab==="listo")lista=lista.slice().sort(function(a,b){return (fechaP(a)||9e15)-(fechaP(b)||9e15)});
-  if(!lista.length){$("#lista").innerHTML='<p class="vacio">'+(tab==="hoy"?"No hay pedidos para entregar hoy.":"No hay pedidos en esta lista.")+'</p>';return}
+  if(!lista.length){
+    var m=errCarga?"No se pudieron cargar los pedidos: "+esc(errCarga)+". Revisá las políticas de Supabase (supabase/schema.sql).":(tab==="hoy"?"No hay pedidos para entregar hoy."+(pedidos.length?" Hay "+pedidos.length+" pedido(s) en otras fechas o sin fecha: mirá «Nuevos» o «Todos».":""):"No hay pedidos en esta lista.");
+    $("#lista").innerHTML='<p class="vacio">'+m+'</p>';return}
   var h="",ult="";
   lista.forEach(function(p){
     if(tab==="hoy"||tab==="nuevo"||tab==="preparando"||tab==="listo"){var k=claveP(p);if(k!==ult){ult=k;h+='<div class="dia">'+(k==="sin"?"Sin fecha (a coordinar)":diaLargo(k))+'</div>'}}

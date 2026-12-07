@@ -310,9 +310,9 @@ footer a{color:#f0d38a;font-weight:700}
 
 <div class="bar" id="bar"><a href="#pedido"><span id="barq">0 unidades</span><span>Continuar con mi pedido →</span></a></div>
 
+<script src="config.js"></script>
 <script>
-/* ===== Configuración (editar acá) ===== */
-var PHONES=[{n:"3624552301",w:"5493624552301"}];
+/* ===== Precios y sabores (teléfonos y claves: config.js) ===== */
 var NOMBRE="Don Salvatore";
 var P_UNIDAD=1500;   /* cada empanada suelta */
 var P_MIX=17000;     /* docena Mix: 12 unidades de sabores a elección */
@@ -468,7 +468,7 @@ function update(){
 }
 
 /* Registro del pedido para el panel de administración */
-var SB_URL="https://dqglmiqdwugqknwrucex.supabase.co",SB_KEY="sb_publishable_xWn1kLDr9oQRVSp93H5_Pg_VVDwjnSV",lastSent="";
+var lastSent="";
 function guardar(){
   try{
     var n=total();if(!n)return;
@@ -479,7 +479,9 @@ function guardar(){
       direccion:e==="Envío a domicilio"?($("#dir").value.trim()||null):null,ubicacion:(e==="Envío a domicilio"&&loc)?loc:null,
       para_cuando:cu?new Date(Date.UTC(cu.y,cu.m-1,cu.d,0,cu.min+180)).toISOString():null,para_txt:cu?cuandoTxt(cu):null,
       pago:$("#pago").value,obs:$("#obs").value.trim()||null,items:it,cantidad:n,total:c.sum};
-    fetch(SB_URL+"/rest/v1/ds_pedidos",{method:"POST",keepalive:true,headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).catch(function(){});
+    fetch(SB_URL+"/rest/v1/ds_pedidos",{method:"POST",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)})
+      .then(function(r){if(!r.ok){lastSent="";r.text().then(function(t){console.error("No se pudo registrar el pedido ("+r.status+"):",t)})}})
+      .catch(function(e){lastSent="";console.error("No se pudo registrar el pedido:",e)});
   }catch(x){}
 }
 document.addEventListener("click",function(ev){if(ev.target.closest("#wa,#alt a"))guardar()});
