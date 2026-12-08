@@ -49,4 +49,4 @@ Precios y sabores se editan al inicio del `<script>` de `index.html`.
 
 ## Autoría
 
-Desarrollado por [Tu nombre y apellido] ([@VFranceschini-Dev](https://github.com/VFranceschini-Dev)) bajo la marca [Aditron Tech](https://aditron.com.ar).
+Desarrollado por Veronica Franceschini ([@VFranceschini-Dev](https://github.com/VFranceschini-Dev)) bajo la marca [Aditron Tech](https://aditron.com.ar).
