@@ -130,6 +130,8 @@ textarea{min-height:76px;resize:vertical}
 .seg input:focus-visible+label{outline:2px solid var(--celeste-d);outline-offset:2px}
 .wa{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--wa);color:#06260f;font:800 1.12rem Nunito,system-ui,sans-serif;border-radius:12px;padding:17px;text-decoration:none;margin-top:20px;box-shadow:0 4px 0 #14803c}
 .wa[aria-disabled=true]{opacity:.45;pointer-events:none}
+.vacio-aviso{background:#fff3d1;color:#6b4a00;border-radius:12px;padding:10px 12px;margin-top:14px;font-weight:700;font-size:.92rem}
+.vacio-aviso a{color:inherit}
 .wa svg{width:25px;height:25px}
 .alt{text-align:center;margin-top:10px;color:var(--mut);font-size:.9rem}
 .alt a{color:var(--celeste-d);font-weight:700}
@@ -341,6 +343,7 @@ footer{background:linear-gradient(180deg,#2b1a0f,#140c07)}
       <select id="pago"><option>Efectivo</option><option>Transferencia</option><option>A confirmar</option></select>
       <label for="obs">Aclaraciones (opcional)</label>
       <textarea id="obs" placeholder="Sabores que preferís, sin cebolla, alergias…"></textarea>
+      <p class="vacio-aviso" id="vacio">Para enviar el pedido, primero sumá empanadas con el botón <b>+</b> en <a href="#menu">el menú</a>.</p>
       <a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.27-1.38A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.33-2 1.4-.52.07-1.17.1-1.9-.12a17 17 0 0 1-1.72-.64c-3-1.3-4.96-4.33-5.1-4.53-.15-.2-1.22-1.62-1.22-3.1s.77-2.2 1.05-2.5c.27-.3.6-.37.8-.37h.57c.18 0 .43-.07.67.5.25.6.85 2.07.92 2.22.08.15.13.32.03.52-.1.2-.15.32-.3.5l-.45.52c-.15.15-.3.31-.13.6.18.3.78 1.28 1.67 2.07 1.15 1 2.1 1.33 2.4 1.48.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.82 2.02.97.3.15.5.22.57.35.08.12.08.72-.17 1.42Z"/></svg>
         Enviar pedido por WhatsApp</a>
@@ -535,6 +538,7 @@ function update(){
   $("#sum").innerHTML=s;
   var cb=$("#cal");cb.setAttribute("aria-disabled",(n&&cuando())?"false":"true");
   var wa=$("#wa");wa.setAttribute("aria-disabled",n?"false":"true");
+  $("#vacio").classList.toggle("hide",!!n);
   wa.href="https://wa.me/"+PHONES[0].w+"?text="+encodeURIComponent(msg());
   $("#alt").innerHTML=PHONES[1]?'¿Preferís el otro número? <a target="_blank" rel="noopener" href="https://wa.me/'+PHONES[1].w+'?text='+encodeURIComponent(msg())+'">Enviar a '+PHONES[1].n+'</a>':"";
   $("#alt").classList.toggle("hide",!n);
