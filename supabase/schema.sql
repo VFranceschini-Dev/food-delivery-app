@@ -63,3 +63,32 @@ exception when duplicate_object then null; end $$;
 -- Diagnóstico (opcional):
 -- select count(*), max(created_at) from public.ds_pedidos;
 -- select policyname, cmd, roles from pg_policies where tablename='ds_pedidos';
+
+-- ===== Borrar pedidos desde el panel (pedidos de prueba o no tomados) =====
+grant delete on public.ds_pedidos to authenticated;
+drop policy if exists "admin_borra_pedidos" on public.ds_pedidos;
+create policy "admin_borra_pedidos" on public.ds_pedidos for delete to authenticated
+  using ((auth.jwt() ->> 'email') = 'donsalvatore.trattoria@gmail.com');
+
+-- ===== Variedades: el panel las activa o desactiva; la web oculta las que no hay =====
+create table if not exists public.ds_variedades (
+  id text primary key,            -- igual al id de ITEMS en index.html
+  nombre text not null,
+  orden integer not null default 0,
+  disponible boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+insert into public.ds_variedades (id, nombre, orden) values
+ ('carne','Carne (criollas)',1),('tucu','Tucumanas',2),('arabes','Árabes',3),
+ ('jyq','Jamón y queso',4),('cyq','Cebolla y queso',5),('humitas','Humitas',6)
+on conflict (id) do nothing;
+alter table public.ds_variedades enable row level security;
+revoke all on public.ds_variedades from anon, authenticated;
+grant select on public.ds_variedades to anon, authenticated;
+grant update (disponible, updated_at) on public.ds_variedades to authenticated;
+drop policy if exists "todos_leen_variedades" on public.ds_variedades;
+create policy "todos_leen_variedades" on public.ds_variedades for select to anon, authenticated using (true);
+drop policy if exists "admin_actualiza_variedades" on public.ds_variedades;
+create policy "admin_actualiza_variedades" on public.ds_variedades for update to authenticated
+  using ((auth.jwt() ->> 'email') = 'donsalvatore.trattoria@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'donsalvatore.trattoria@gmail.com');

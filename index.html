@@ -90,6 +90,10 @@ h2::after{content:"";display:block;width:120px;height:6px;margin-top:12px;border
 .step button[data-a="-"]{background:#fff;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
 .step button:active{transform:scale(.94)}
 .step output{flex:1;text-align:center;font-weight:800;font-size:1.25rem}
+.item.off .ph img{filter:grayscale(1) opacity(.55)}
+.item.off .step{display:none}
+.agot{display:none;margin-top:10px;text-align:center;font-weight:800;color:var(--mut);background:var(--bg);border-radius:999px;padding:12px}
+.item.off .agot{display:block}
 .dz{margin-top:26px;background:var(--pino);color:var(--crema);border-radius:16px;padding:18px 20px}
 .dz b{color:var(--sol)}
 .pbar{height:10px;background:rgba(251,243,223,.2);border-radius:99px;margin-top:12px;overflow:hidden}
@@ -383,6 +387,7 @@ var ITEMS=[
 ];
 /* ======================================= */
 var qty={};ITEMS.forEach(function(i){qty[i.id]=0});
+var NODISP={}; /* variedades desactivadas desde el panel (tabla ds_variedades) */
 var $=function(s){return document.querySelector(s)};
 var money=function(n){return "$ "+n.toLocaleString("es-AR")};
 function plural(n,a,b){return n===1?a:b}
@@ -468,7 +473,7 @@ function render(){
   var h="";
   ITEMS.forEach(function(i){
     h+='<article class="item" id="it-'+i.id+'"><div class="ph"><img loading="lazy" src="'+i.img+'" alt="'+i.n+'"><span class="pp">'+money(P_UNIDAD)+'</span><span class="qb" id="b-'+i.id+'">0</span></div><div class="bd"><h3>'+i.n+'</h3><p>'+i.d+'</p>'+
-    '<div class="step" data-id="'+i.id+'"><button type="button" data-a="-" aria-label="Quitar una '+i.n+'">−</button><output aria-live="polite" id="q-'+i.id+'">0</output><button type="button" data-a="+" aria-label="Sumar una '+i.n+'">+</button></div></div></article>';
+    '<div class="agot">No disponible por hoy</div><div class="step" data-id="'+i.id+'"><button type="button" data-a="-" aria-label="Quitar una '+i.n+'">−</button><output aria-live="polite" id="q-'+i.id+'">0</output><button type="button" data-a="+" aria-label="Sumar una '+i.n+'">+</button></div></div></article>';
   });
   $("#grid").innerHTML=h;
 }
@@ -542,7 +547,7 @@ function guardar(){
 document.addEventListener("click",function(ev){if(ev.target.closest("#wa,#alt a"))guardar()});
 document.addEventListener("click",function(e){
   var b=e.target.closest(".step button");if(!b)return;
-  var id=b.parentNode.getAttribute("data-id");
+  var id=b.parentNode.getAttribute("data-id");if(NODISP[id])return;
   qty[id]=Math.max(0,Math.min(120,qty[id]+(b.getAttribute("data-a")==="+"?1:-1)));update();
 });
 document.querySelectorAll("input,select,textarea").forEach(function(el){el.addEventListener("input",function(){
@@ -564,6 +569,19 @@ $("#locbtn").addEventListener("click",function(){
 PHONES.forEach(function(p,i){var a=$("#f"+(i+1));if(a){a.textContent=p.n;a.href="https://wa.me/"+p.w}});
 $("#yr").textContent=new Date().getFullYear();
 fillPrices();render();update();estado();setInterval(estado,60000);
+function variedades(){
+  fetch(SB_URL+"/rest/v1/ds_variedades?select=id,disponible",{headers:{apikey:SB_KEY},cache:"no-store"})
+    .then(function(r){return r.ok?r.json():[]})
+    .then(function(rows){
+      NODISP={};(rows||[]).forEach(function(v){if(v.disponible===false)NODISP[v.id]=true});
+      ITEMS.forEach(function(i){
+        var it=$("#it-"+i.id);if(it)it.classList.toggle("off",!!NODISP[i.id]);
+        if(NODISP[i.id])qty[i.id]=0;
+      });
+      update();
+    }).catch(function(){});
+}
+variedades();setInterval(variedades,120000);
 /* ===== Instalar como app ===== */
 var APPLINK=/[?&]app=1/.test(location.search),dp=null,SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>';
 var isiOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
