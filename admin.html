@@ -244,13 +244,15 @@ function mConfirmar(p){
   L.push("","🙌 ¡Gracias por elegirnos!");
   return L.join("\n")+pie();
 }
+function conAlias(p){return p.pago==="Transferencia"&&!(p.avisos||{}).alias} /* el alias se pasa una sola vez */
 function mListo(p){
-  var env=esEnvio(p),tr=p.pago==="Transferencia";
+  var env=esEnvio(p),tr=conAlias(p);
   var L=cab("🔔 *¡TU PEDIDO ESTÁ LISTO!* 🔔");
   L.push("¡Hola "+p.nombre+"! "+(env?"🛵 Ya sale en camino.":"🏠 Ya podés pasar a retirarlo."),"","💰 *A PAGAR*");
   L=L.concat(bloqueImporte(p));
   L.push("");
   if(tr)L=L.concat(bloqueTransf());
+  else if(p.pago==="Transferencia")L.push("🏦 Transferí al alias que te pasé y enviame el comprobante por acá 📸");
   else L.push(env?"💵 Tené el efectivo a mano para cuando llegue.":"💵 Te esperamos. Abonás en efectivo al retirar.");
   L.push("","🙌 ¡Gracias por elegirnos!");
   return L.join("\n")+pie();
@@ -334,13 +336,13 @@ function card(p){
   var e=p.estado;
   var tr=p.pago==="Transferencia";
   if(e==="nuevo")h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="preparando" data-av="confirmado" href="'+wa(p,mConfirmar(p))+'">Confirmar por WhatsApp</a><button class="alt" data-id="'+p.id+'" data-s="preparando" type="button">Pasar a preparación</button>';
-  if(e==="nuevo"||e==="preparando")h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="listo" href="'+wa(p,mListo(p))+'">Avisar: pedido listo'+(p.pago==="Transferencia"?" + alias":"")+'</a><button class="alt" data-id="'+p.id+'" data-s="listo" type="button">Marcar listo</button>';
+  if(e==="nuevo"||e==="preparando")h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="listo'+(conAlias(p)?' alias':'')+'" href="'+wa(p,mListo(p))+'">Avisar: pedido listo'+(conAlias(p)?" + alias":"")+'</a><button class="alt" data-id="'+p.id+'" data-s="listo" type="button">Marcar listo</button>';
   if(e==="listo"){
     if(env)h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="camino" href="'+wa(p,mCamino(p))+'">Avisar: en camino</a>';
     h+='<a class="btn alt" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="listo" href="'+wa(p,mListo(p))+'">Reenviar aviso de listo</a>';
     h+='<button class="pri" data-id="'+p.id+'" data-s="entregado" type="button">Marcar entregado</button>';
   }
-  if((tr||p.pago==="A confirmar")&&e!=="cancelado")h+='<a class="btn alt" target="_blank" rel="noopener" data-id="'+p.id+'" data-av="alias" href="'+wa(p,mAlias(p))+'">Enviar alias para transferir</a>';
+  if((tr||p.pago==="A confirmar")&&!avs.alias&&e!=="cancelado")h+='<a class="btn alt" target="_blank" rel="noopener" data-id="'+p.id+'" data-av="alias" href="'+wa(p,mAlias(p))+'">Enviar alias para transferir</a>';
   if(env&&(e==="nuevo"||e==="preparando"))h+='<a class="btn alt" target="_blank" rel="noopener" href="'+wa(p,mCosto(p))+'">Pasar costo de envío</a>';
   if(env&&e!=="cancelado"&&e!=="entregado")h+='<button class="alt" data-env="'+p.id+'" type="button">'+(costoEnv(p)==null?"Cargar costo de envío":"Cambiar costo de envío")+'</button>';
   if(e!=="nuevo"&&e!=="cancelado"&&e!=="entregado")h+='<button class="alt" data-id="'+p.id+'" data-s="nuevo" type="button">Volver a nuevo</button>';
@@ -368,7 +370,7 @@ document.addEventListener("click",function(ev){
   if(b.dataset.conf&&!confirm("¿Cancelar este pedido?"))return;
   var p=pedidos.filter(function(x){return x.id===b.dataset.id})[0];if(!p)return;
   var av=null;
-  if(b.dataset.av){av=Object.assign({},p.avisos||{});av[b.dataset.av]=new Date().toISOString()}
+  if(b.dataset.av){av=Object.assign({},p.avisos||{});var t=new Date().toISOString();b.dataset.av.split(" ").forEach(function(k){av[k]=t})}
   setEstado(p.id,b.dataset.s,av); /* el enlace de WhatsApp se abre igual */
 });
 sb.auth.onAuthStateChange(function(e){if(e==="SIGNED_OUT")location.reload()});
