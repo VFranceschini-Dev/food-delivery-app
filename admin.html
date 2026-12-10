@@ -111,11 +111,12 @@ function dia(d){return new Intl.DateTimeFormat("sv-SE",{timeZone:TZ}).format(d)}
 function hora(d){return new Intl.DateTimeFormat("es-AR",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).format(d)}
 function diaLargo(k){var p=k.split("-");return new Intl.DateTimeFormat("es-AR",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}).format(new Date(Date.UTC(+p[0],+p[1]-1,+p[2])))}
 function esEnvio(p){return !/^retiro/i.test(p.entrega||"")} /* la web guarda "Retiro en el local" o "Envío a domicilio" */
+function txtEnv(e){return e===0?"sin cargo":money(e)}
 function costoEnv(p){return esEnvio(p)&&p.envio!=null?p.envio:null} /* null = envío a confirmar */
 function importe(p){
   if(!esEnvio(p))return money(p.total);
   var e=costoEnv(p);
-  return e==null?money(p.total)+" (más el envío)":money(p.total+e)+" (empanadas "+money(p.total)+" + envío "+money(e)+")";
+  return e==null?money(p.total)+" (más el envío)":(e===0?money(p.total)+" (envío sin cargo)":money(p.total+e)+" (empanadas "+money(p.total)+" + envío "+money(e)+")");
 }
 function fechaP(p){return p.para_cuando?new Date(p.para_cuando):null}
 function claveP(p){var f=fechaP(p);return f?dia(f):"sin"}
@@ -240,7 +241,7 @@ function mAlias(p){
   return L.join("\n")+pie();
 }
 function mCamino(p){return "*DON SALVATORE · En camino*\n\n¡Hola "+p.nombre+"! Tu pedido salió y llega en unos minutos. ¡Gracias por elegirnos!"+pie()}
-function mCosto(p){var e=costoEnv(p);return "*DON SALVATORE · Costo de envío*\n\n¡Hola "+p.nombre+"! Con tu ubicación, el envío tiene un costo de "+(e==null?"$ ____. El total sería "+money(p.total)+" + envío":money(e)+". El total es "+money(p.total+e))+". ¿Te parece bien?"+pie()}
+function mCosto(p){var e=costoEnv(p);return "*DON SALVATORE · Costo de envío*\n\n¡Hola "+p.nombre+"! Con tu ubicación, el envío tiene un costo de "+(e==null?"$ ____. El total sería "+money(p.total)+" + envío":txtEnv(e)+". El total es "+money(p.total+e))+". ¿Te parece bien?"+pie()}
 
 /* ---------- vista ---------- */
 function pintar(){
@@ -287,7 +288,7 @@ function card(p){
   var h='<article class="ped '+p.estado+'"><div class="top"><b>'+esc(p.nombre)+'</b><span class="hora">'+(f?hora(f)+" hs":"A coordinar")+'</span></div>';
   h+='<div class="det"><span class="chip">'+esc(p.entrega)+'</span><span class="chip">'+esc(p.pago)+'</span><span class="chip">'+esc(p.estado)+'</span>'+(p.telefono?esc(p.telefono):"sin teléfono")+'</div>';
   h+='<div class="items" style="white-space:pre-line">'+esc(resumenItems(p))+'</div>';
-  h+='<div class="top"><span class="det">'+p.cantidad+' empanadas'+(env?(costoEnv(p)==null?" · envío a confirmar":" · envío "+money(costoEnv(p))):"")+'</span><span class="tot">'+money(p.total+(costoEnv(p)||0))+'</span></div>';
+  h+='<div class="top"><span class="det">'+p.cantidad+' empanadas'+(env?(costoEnv(p)==null?" · envío a confirmar":" · envío "+txtEnv(costoEnv(p))):"")+'</span><span class="tot">'+money(p.total+(costoEnv(p)||0))+'</span></div>';
   if(env&&p.direccion)h+='<div class="det">📍 '+esc(p.direccion)+(p.ubicacion?' · <a href="'+esc(p.ubicacion)+'" target="_blank" rel="noopener">ver mapa</a>':"")+'</div>';
   if(p.obs)h+='<div class="det">📝 '+esc(p.obs)+'</div>';
   var avs=p.avisos||{},nom={confirmado:"Confirmado",listo:"Aviso de listo",camino:"En camino",alias:"Alias enviado"};

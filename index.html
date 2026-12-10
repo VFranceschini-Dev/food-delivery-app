@@ -413,6 +413,7 @@ function fillPrices(){
 var loc="",locPos=null;
 /* Envío por tramos (ENVIO_TRAMOS en config.js) según la distancia por calles (en grilla) desde el local.
    Sin ubicación o más lejos que el último tramo: a confirmar. */
+function txtEnvio(a){return a===0?"sin cargo":money(a)}
 function kmCalles(p){
   if(!p||!ORIGEN||(!ORIGEN.lat&&!ORIGEN.lng))return null;
   var my=111320,mx=111320*Math.cos(ORIGEN.lat*Math.PI/180);
@@ -496,7 +497,7 @@ function msg(){
   L.push("","*Importe*");
   c.lines.forEach(function(l){L.push(l.t+": "+money(l.a))});
   if(ev&&ev.c)L.push("Envío: a confirmar según mi ubicación");
-  if(ev&&!ev.c)L.push("Envío (aprox. "+ev.km+" km): "+money(ev.a));
+  if(ev&&!ev.c)L.push("Envío (aprox. "+ev.km+" km): "+txtEnvio(ev.a));
   L.push("*"+(ev&&ev.c?"Subtotal: ":"Total: ")+money(c.sum+(ev?ev.a:0))+"*","","*Datos*");
   L.push("Nombre: "+($("#nom").value.trim()||"—"));
   if($("#tel").value.trim())L.push("WhatsApp: "+$("#tel").value.trim());
@@ -528,7 +529,7 @@ function update(){
   if(!n)s='<div class="empty">Todavía no elegiste nada. Sumá empanadas desde el menú.</div>';
   else{s="<ul>";ITEMS.forEach(function(i){if(qty[i.id])s+="<li><span>"+qty[i.id]+" × "+i.n+"</span></li>"});s+="</ul>";
     c.lines.forEach(function(l){s+='<div class="tot" style="font-weight:600;font-size:.95rem"><span>'+l.t+'</span><span>'+money(l.a)+'</span></div>'});
-    if(ev)s+='<div class="tot" style="font-weight:600;font-size:.95rem"><span>Envío'+(ev.c?"":" ("+ev.km+" km)")+'</span><span>'+(ev.c?"a confirmar":money(ev.a))+'</span></div>';
+    if(ev)s+='<div class="tot" style="font-weight:600;font-size:.95rem"><span>Envío'+(ev.c?"":" ("+ev.km+" km)")+'</span><span>'+(ev.c?"a confirmar":txtEnvio(ev.a))+'</span></div>';
     s+='<div class="tot" style="margin-top:12px"><span>'+(ev&&ev.c?"Subtotal":"Total")+'</span><span>'+money(tt)+'</span></div>';
     if(ev&&ev.c)s+='<div style="color:var(--mut);font-size:.88rem;margin-top:6px">Compartí tu ubicación para ver el costo del envío.</div>';}
   $("#sum").innerHTML=s;
@@ -584,7 +585,7 @@ $("#locbtn").addEventListener("click",function(){
     loc="https://www.google.com/maps?q="+p.coords.latitude.toFixed(6)+","+p.coords.longitude.toFixed(6);
     locPos={lat:p.coords.latitude,lng:p.coords.longitude};
     var ev=envio();
-    b.classList.add("ok");b.textContent="📍 Ubicación lista";n.textContent=ev&&!ev.c?"Listo: estás a unos "+String(ev.km).replace(".",",")+" km, el envío cuesta "+money(ev.a)+".":"Listo: la ubicación va incluida en tu pedido para calcular el envío.";update();
+    b.classList.add("ok");b.textContent="📍 Ubicación lista";n.textContent=ev&&!ev.c?"Listo: estás a unos "+String(ev.km).replace(".",",")+" km, "+(ev.a===0?"el envío es sin cargo.":"el envío cuesta "+money(ev.a)+"."):"Listo: la ubicación va incluida en tu pedido para calcular el envío.";update();
   },function(){n.textContent="No pudimos obtenerla. Mandanos la ubicación desde WhatsApp, después de enviar el pedido."},{enableHighAccuracy:true,timeout:12000});
 });
 PHONES.forEach(function(p,i){var a=$("#f"+(i+1));if(a){a.textContent=p.n;a.href="https://wa.me/"+p.w}});
