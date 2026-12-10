@@ -227,7 +227,7 @@ function bloqueImporte(p){
   return L;
 }
 function bloqueTransf(){
-  var L=["🏦 *DATOS PARA TRANSFERIR*","▫️ Alias: *"+ALIAS+"*"];
+  var L=["🏦 *DATOS PARA TRANSFERIR*","▫️ Alias: "+ALIAS];
   if(TITULAR)L.push("▫️ Titular: "+TITULAR);
   L.push("📸 Cuando transfieras, enviame el comprobante por acá.");
   return L;
@@ -257,7 +257,7 @@ function mListo(p){
 }
 function mAlias(p){
   var L=cab("🏦 *DATOS PARA TRANSFERIR* 🏦");
-  L.push("¡Hola "+p.nombre+"! Te paso los datos para la transferencia:","","▫️ Alias: *"+ALIAS+"*");
+  L.push("¡Hola "+p.nombre+"! Te paso los datos para la transferencia:","","▫️ Alias: "+ALIAS);
   if(TITULAR)L.push("▫️ Titular: "+TITULAR);
   L.push("");
   L=L.concat(bloqueImporte(p));
