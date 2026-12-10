@@ -411,19 +411,19 @@ function fillPrices(){
   document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=money(v[el.getAttribute("data-p")])});
 }
 var loc="",locPos=null;
-/* Envío: cuadras desde el local (distancia por calles, en grilla) según la ubicación compartida.
-   Menos de CUADRAS_LEJOS cuadras: ENVIO_CERCA; desde CUADRAS_LEJOS: ENVIO_LEJOS (config.js). Sin ubicación: a confirmar. */
-function cuadras(p){
+/* Envío estilo Uber Moto: distancia por calles (en grilla) desde el local según la ubicación compartida.
+   ENVIO_BASE + ENVIO_KM por km, mínimo ENVIO_MIN, redondeado a $100 (config.js). Sin ubicación o muy lejos: a confirmar. */
+function kmCalles(p){
   if(!p||!ORIGEN||(!ORIGEN.lat&&!ORIGEN.lng))return null;
   var my=111320,mx=111320*Math.cos(ORIGEN.lat*Math.PI/180);
-  var m=Math.abs(p.lat-ORIGEN.lat)*my+Math.abs(p.lng-ORIGEN.lng)*mx;
-  return Math.max(1,Math.round(m/CUADRA_M));
+  return (Math.abs(p.lat-ORIGEN.lat)*my+Math.abs(p.lng-ORIGEN.lng)*mx)/1000;
 }
 function envio(){
   if(document.querySelector('input[name=ent]:checked').value!=="Envío a domicilio")return null;
-  var q=cuadras(locPos);
-  if(q==null)return {a:0,c:true};
-  return {a:q>=CUADRAS_LEJOS?ENVIO_LEJOS:ENVIO_CERCA,c:false,q:q};
+  var km=kmCalles(locPos);
+  if(km==null||km>ENVIO_MAX_KM)return {a:0,c:true};
+  var a=Math.max(ENVIO_MIN,Math.round((ENVIO_BASE+ENVIO_KM*km)/100)*100);
+  return {a:a,c:false,km:Math.round(km*10)/10};
 }
 function estado(){
   var P=new Intl.DateTimeFormat("en-US",{timeZone:"America/Argentina/Buenos_Aires",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()),o={};
@@ -496,7 +496,7 @@ function msg(){
   L.push("","*Importe*");
   c.lines.forEach(function(l){L.push(l.t+": "+money(l.a))});
   if(ev&&ev.c)L.push("Envío: a confirmar según mi ubicación");
-  if(ev&&!ev.c)L.push("Envío (aprox. "+ev.q+" cuadras): "+money(ev.a));
+  if(ev&&!ev.c)L.push("Envío (aprox. "+ev.km+" km): "+money(ev.a));
   L.push("*"+(ev&&ev.c?"Subtotal: ":"Total: ")+money(c.sum+(ev?ev.a:0))+"*","","*Datos*");
   L.push("Nombre: "+($("#nom").value.trim()||"—"));
   if($("#tel").value.trim())L.push("WhatsApp: "+$("#tel").value.trim());
@@ -528,7 +528,7 @@ function update(){
   if(!n)s='<div class="empty">Todavía no elegiste nada. Sumá empanadas desde el menú.</div>';
   else{s="<ul>";ITEMS.forEach(function(i){if(qty[i.id])s+="<li><span>"+qty[i.id]+" × "+i.n+"</span></li>"});s+="</ul>";
     c.lines.forEach(function(l){s+='<div class="tot" style="font-weight:600;font-size:.95rem"><span>'+l.t+'</span><span>'+money(l.a)+'</span></div>'});
-    if(ev)s+='<div class="tot" style="font-weight:600;font-size:.95rem"><span>Envío'+(ev.c?"":" ("+ev.q+" cuadras)")+'</span><span>'+(ev.c?"a confirmar":money(ev.a))+'</span></div>';
+    if(ev)s+='<div class="tot" style="font-weight:600;font-size:.95rem"><span>Envío'+(ev.c?"":" ("+ev.km+" km)")+'</span><span>'+(ev.c?"a confirmar":money(ev.a))+'</span></div>';
     s+='<div class="tot" style="margin-top:12px"><span>'+(ev&&ev.c?"Subtotal":"Total")+'</span><span>'+money(tt)+'</span></div>';
     if(ev&&ev.c)s+='<div style="color:var(--mut);font-size:.88rem;margin-top:6px">Compartí tu ubicación para ver el costo del envío.</div>';}
   $("#sum").innerHTML=s;
@@ -584,7 +584,7 @@ $("#locbtn").addEventListener("click",function(){
     loc="https://www.google.com/maps?q="+p.coords.latitude.toFixed(6)+","+p.coords.longitude.toFixed(6);
     locPos={lat:p.coords.latitude,lng:p.coords.longitude};
     var ev=envio();
-    b.classList.add("ok");b.textContent="📍 Ubicación lista";n.textContent=ev&&!ev.c?"Listo: estás a unas "+ev.q+" cuadras, el envío cuesta "+money(ev.a)+".":"Listo: la ubicación va incluida en tu pedido para calcular el envío.";update();
+    b.classList.add("ok");b.textContent="📍 Ubicación lista";n.textContent=ev&&!ev.c?"Listo: estás a unos "+String(ev.km).replace(".",",")+" km, el envío cuesta "+money(ev.a)+".":"Listo: la ubicación va incluida en tu pedido para calcular el envío.";update();
   },function(){n.textContent="No pudimos obtenerla. Mandanos la ubicación desde WhatsApp, después de enviar el pedido."},{enableHighAccuracy:true,timeout:12000});
 });
 PHONES.forEach(function(p,i){var a=$("#f"+(i+1));if(a){a.textContent=p.n;a.href="https://wa.me/"+p.w}});
