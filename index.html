@@ -493,23 +493,28 @@ function render(){
 }
 function siteUrl(){return location.protocol==="https:"?location.origin+location.pathname.replace(/[^\/]*$/,""):"https://don-salvatore.vercel.app/"}
 var LIN="━━━━━━━━━━━━━━";
+var EMO={carne:"🥩",tucu:"🍇",arabes:"🍋",jyq:"🧀",cyq:"🧅",humitas:"🌽"};
 function msg(){
-  var c=calc(),n=total(),ev=envio(),e=document.querySelector('input[name=ent]:checked').value,cu=cuando();
-  var L=["*DON SALVATORE · Comida casera*",siteUrl(),LIN,"¡Hola! Quiero hacer un pedido:","","*Pedido · "+n+" "+plural(n,"empanada","empanadas")+"*"];
-  ITEMS.forEach(function(i){if(qty[i.id])L.push("• "+qty[i.id]+" × "+i.n)});
-  L.push("","*Importe*");
-  c.lines.forEach(function(l){L.push(l.t+": "+money(l.a))});
-  if(ev&&ev.c)L.push("Envío: a confirmar según mi ubicación");
-  if(ev&&!ev.c)L.push("Envío (aprox. "+ev.km+" km): "+txtEnvio(ev.a));
-  L.push("*"+(ev&&ev.c?"Subtotal: ":"Total: ")+money(c.sum+(ev?ev.a:0))+"*","","*Datos*");
-  L.push("Nombre: "+($("#nom").value.trim()||"—"));
-  if($("#tel").value.trim())L.push("WhatsApp: "+$("#tel").value.trim());
-  L.push("Entrega: "+e);
-  if(e==="Envío a domicilio"){L.push("Dirección: "+($("#dir").value.trim()||"—"));if(loc)L.push("Ubicación: "+loc)}
-  L.push("Para: "+(cu?cuandoTxt(cu):"a coordinar"));
-  L.push("Pago: "+$("#pago").value);
-  if($("#obs").value.trim())L.push("Aclaraciones: "+$("#obs").value.trim());
-  L.push("","Quedo atento a la confirmación. ¡Gracias!");
+  var c=calc(),n=total(),ev=envio(),e=document.querySelector('input[name=ent]:checked').value,cu=cuando(),env=e==="Envío a domicilio";
+  var nom=$("#nom").value.trim(),tel=$("#tel").value.trim(),obs=$("#obs").value.trim(),pago=$("#pago").value;
+  var SEP="━━━━━━━━━━━━━━━━";
+  var L=["🇮🇹🥟 *DON SALVATORE* 🥟🇮🇹","_Empanadas caseras con alma de trattoria_",SEP,"✨ *¡NUEVO PEDIDO!* ✨",""];
+  L.push("🛒 *MI PEDIDO · "+n+" "+plural(n,"EMPANADA","EMPANADAS")+"*");
+  ITEMS.forEach(function(i){if(qty[i.id])L.push((EMO[i.id]||"🥟")+" "+qty[i.id]+" × "+i.n)});
+  L.push("","💰 *IMPORTE*");
+  c.lines.forEach(function(l){L.push("▫️ "+l.t+": "+money(l.a))});
+  if(ev&&ev.c)L.push("▫️ Envío: a confirmar según mi ubicación");
+  if(ev&&!ev.c)L.push("▫️ Envío ("+String(ev.km).replace(".",",")+" km): "+(ev.a===0?"¡sin cargo! 🎉":money(ev.a)));
+  L.push(SEP,"💵 *"+(ev&&ev.c?"SUBTOTAL":"TOTAL")+": "+money(c.sum+(ev?ev.a:0))+"* 💵",SEP);
+  L.push("",env?"🛵 *ENVÍO A DOMICILIO*":"🏠 *RETIRO EN EL LOCAL*");
+  if(cu){var d=DIAS[cu.wd];L.push("📅 "+d.charAt(0).toUpperCase()+d.slice(1)+" "+pad(cu.d)+"/"+pad(cu.m)+"  🕗 "+hm(cu.min)+" hs")}
+  else L.push("📅 Día y hora a coordinar");
+  if(env){L.push("📍 "+($("#dir").value.trim()||"Dirección a confirmar"));if(loc)L.push("🗺️ "+loc)}
+  L.push("","👤 *MIS DATOS*","▫️ Nombre: "+(nom||"—"));
+  if(tel)L.push("▫️ WhatsApp: "+tel);
+  L.push("▫️ Pago: "+(pago==="Transferencia"?"🏦 ":pago==="Efectivo"?"💵 ":"❔ ")+pago);
+  if(obs)L.push("","📝 *ACLARACIONES*",obs);
+  L.push("",SEP,"🙌 ¡Quedo atento a la confirmación!","🌐 "+siteUrl());
   return L.join("\n");
 }
 function update(){
