@@ -214,34 +214,71 @@ function tel(t){
   return "549"+d;
 }
 function wa(p,txt){return "https://wa.me/"+tel(p.telefono)+"?text="+encodeURIComponent(txt)}
-function resumenItems(p){return (p.items||[]).map(function(i){return "• "+i.q+" × "+i.n}).join("\n")}
-function pie(){return "\n━━━━━━━━━━━━━━\nEmpanadas caseras con alma de trattoria\n"+SITE}
+var HEAD="👨\u200d🍳🥟 *DON SALVATORE* 🇮🇹🇦🇷",SEP="━━━━━━━━━━━━━━━━";
+var EMO={"Carne (criollas)":"🥩","Tucumanas":"🍇","Árabes":"🍋","Jamón y queso":"🧀","Cebolla y queso":"🧅","Humitas":"🌽"};
+function resumenItems(p){return (p.items||[]).map(function(i){return (EMO[i.n]||"🥟")+" "+i.q+" × "+i.n}).join("\n")}
+function pie(){return "\n\n"+SEP+"\n_Empanadas caseras con alma de trattoria_\n🌐 "+SITE}
+function cab(t){return [HEAD,SEP,t,""]}
+/* bloque de importe: empanadas, envío y total destacado */
+function bloqueImporte(p){
+  var env=esEnvio(p),e=costoEnv(p),L=["▫️ Empanadas: "+money(p.total)];
+  if(env)L.push("▫️ Envío: "+(e==null?"a confirmar según tu ubicación":e===0?"¡sin cargo! 🎉":money(e)));
+  L.push(SEP,"💵 *"+(env&&e==null?"SUBTOTAL":"TOTAL")+": "+money(p.total+(e||0))+"* 💵",SEP);
+  return L;
+}
+function bloqueTransf(){
+  var L=["🏦 *DATOS PARA TRANSFERIR*","▫️ Alias: *"+ALIAS+"*"];
+  if(TITULAR)L.push("▫️ Titular: "+TITULAR);
+  L.push("📸 Cuando transfieras, enviame el comprobante por acá.");
+  return L;
+}
+function cuandoP(p){var t=p.para_txt||"día y hora a coordinar";return t.charAt(0).toUpperCase()+t.slice(1)}
 function mConfirmar(p){
-  var env=esEnvio(p);
-  var L=["*DON SALVATORE · Pedido confirmado*","","¡Hola "+p.nombre+"! Recibimos tu pedido:",resumenItems(p),"","Total: "+(env&&costoEnv(p)==null?money(p.total)+" (más el envío, que te confirmamos según tu ubicación)":importe(p))];
-  L.push((env?"Entrega: ":"Retiro: ")+(p.para_txt||"a coordinar"));
-  if(p.pago==="Transferencia")L.push("Pago por transferencia: te pasamos el alias cuando esté listo.");
-  L.push("","¡Gracias por elegirnos!");
+  var env=esEnvio(p),n=(p.items||[]).reduce(function(s,i){return s+i.q},0);
+  var L=cab("✅ *¡PEDIDO CONFIRMADO!* ✅");
+  L.push("¡Hola "+p.nombre+"! Recibimos tu pedido 🙌","","🛒 *TU PEDIDO · "+n+" EMPANADAS*",resumenItems(p),"");
+  L=L.concat(bloqueImporte(p));
+  L.push("",env?"🛵 *ENVÍO A DOMICILIO*":"🏠 *RETIRO EN EL LOCAL*","📅 "+cuandoP(p));
+  if(p.pago==="Transferencia")L.push("🏦 Pago por transferencia: te paso el alias cuando esté listo.");
+  else if(p.pago==="Efectivo")L.push("💵 Pago en efectivo.");
+  L.push("","🙌 ¡Gracias por elegirnos!");
   return L.join("\n")+pie();
 }
 function mListo(p){
   var env=esEnvio(p),tr=p.pago==="Transferencia";
-  var L=["*DON SALVATORE · Pedido listo*","","¡Hola "+p.nombre+"! Tu pedido ya está listo "+(env?"y sale en camino.":"para retirar."),""];
-  L.push((tr?"Importe a transferir: ":"Importe a abonar en efectivo: ")+importe(p));
-  if(tr){L.push("Alias: *"+ALIAS+"*");if(TITULAR)L.push("Titular: "+TITULAR);L.push("","Cuando transfieras, enviame el comprobante por acá.")}
-  else L.push("",env?"Recordá tener el efectivo a mano para cuando llegue.":"Te esperamos.");
-  L.push("¡Gracias por elegirnos!");
+  var L=cab("🔔 *¡TU PEDIDO ESTÁ LISTO!* 🔔");
+  L.push("¡Hola "+p.nombre+"! "+(env?"🛵 Ya sale en camino.":"🏠 Ya podés pasar a retirarlo."),"","💰 *A PAGAR*");
+  L=L.concat(bloqueImporte(p));
+  L.push("");
+  if(tr)L=L.concat(bloqueTransf());
+  else L.push(env?"💵 Tené el efectivo a mano para cuando llegue.":"💵 Te esperamos. Abonás en efectivo al retirar.");
+  L.push("","🙌 ¡Gracias por elegirnos!");
   return L.join("\n")+pie();
 }
 function mAlias(p){
-  var env=esEnvio(p);
-  var L=["*DON SALVATORE · Datos para transferir*","","¡Hola "+p.nombre+"! Te paso los datos para la transferencia:","Alias: *"+ALIAS+"*"];
-  if(TITULAR)L.push("Titular: "+TITULAR);
-  L.push("Importe: "+importe(p),"","Cuando transfieras, enviame el comprobante por acá. ¡Gracias!");
+  var L=cab("🏦 *DATOS PARA TRANSFERIR* 🏦");
+  L.push("¡Hola "+p.nombre+"! Te paso los datos para la transferencia:","","▫️ Alias: *"+ALIAS+"*");
+  if(TITULAR)L.push("▫️ Titular: "+TITULAR);
+  L.push("");
+  L=L.concat(bloqueImporte(p));
+  L.push("","📸 Cuando transfieras, enviame el comprobante por acá.","🙌 ¡Gracias!");
   return L.join("\n")+pie();
 }
-function mCamino(p){return "*DON SALVATORE · En camino*\n\n¡Hola "+p.nombre+"! Tu pedido salió y llega en unos minutos. ¡Gracias por elegirnos!"+pie()}
-function mCosto(p){var e=costoEnv(p);return "*DON SALVATORE · Costo de envío*\n\n¡Hola "+p.nombre+"! Con tu ubicación, el envío tiene un costo de "+(e==null?"$ ____. El total sería "+money(p.total)+" + envío":txtEnv(e)+". El total es "+money(p.total+e))+". ¿Te parece bien?"+pie()}
+function mCamino(p){
+  var L=cab("🛵 *¡TU PEDIDO VA EN CAMINO!* 🛵");
+  L.push("¡Hola "+p.nombre+"! Salió recién y llega en unos minutos ⏱️");
+  if(p.pago==="Efectivo"){var e=costoEnv(p);L.push("","💵 Tené a mano *"+money(p.total+(e||0))+"*"+(esEnvio(p)&&e==null?" más el envío":"")+".")}
+  L.push("","🙌 ¡Gracias por elegirnos!");
+  return L.join("\n")+pie();
+}
+function mCosto(p){
+  var e=costoEnv(p);
+  var L=cab("📍 *COSTO DE ENVÍO* 📍");
+  L.push("¡Hola "+p.nombre+"! "+(e==null?"Con tu ubicación, el envío cuesta *$ ____*.":e===0?"Con tu ubicación, el envío es *¡sin cargo!* 🎉":"Con tu ubicación, el envío cuesta *"+money(e)+"*."),"");
+  L=L.concat(bloqueImporte(p));
+  L.push("","¿Te parece bien? 😊");
+  return L.join("\n")+pie();
+}
 
 /* ---------- vista ---------- */
 function pintar(){
