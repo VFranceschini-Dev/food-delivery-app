@@ -59,6 +59,12 @@ input[type=email],input[type=password]{width:100%;background:#fff;border:1.5px s
 .acc>*{flex:1 1 140px}
 .chip{display:inline-block;background:#e9f2ea;color:var(--pino);border-radius:99px;padding:2px 9px;font-size:.78rem;font-weight:800;margin-right:4px}
 .vacio{text-align:center;color:var(--mut);padding:36px 10px}
+.del{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.av{display:inline-block;background:#fff3d1;color:#6b4a00;border-radius:99px;padding:2px 9px;font-size:.78rem;font-weight:800;margin:6px 4px 0 0}
+.var{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.var.no{opacity:.7}
+.var b{font-size:1.02rem}.var small{display:block;color:var(--mut);font-weight:700}
+.nota{color:var(--mut);font-size:.9rem;margin-bottom:12px}
 .hide{display:none!important}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -97,7 +103,7 @@ var sb=supabase.createClient(SB_URL,SB_KEY);
 var $=function(s){return document.querySelector(s)};
 var money=function(n){return "$ "+Number(n).toLocaleString("es-AR")};
 var TZ="America/Argentina/Buenos_Aires";
-var pedidos=[],tab="hoy",registro=false,conocidos=null,errCarga="";
+var pedidos=[],tab="hoy",registro=false,conocidos=null,errCarga="",variedades=[],errVar="";
 $("#em").value=ADMIN;
 
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -139,7 +145,7 @@ function iniciar(){
     var s=r.data.session;
     if(!s||(s.user.email||"").toLowerCase()!==ADMIN){$("#login").classList.remove("hide");$("#panel").classList.add("hide");$("#salir").classList.add("hide");return}
     $("#login").classList.add("hide");$("#panel").classList.remove("hide");$("#salir").classList.remove("hide");
-    cargar();setInterval(cargar,15000);
+    cargar();setInterval(cargar,15000);cargarVariedades();
     sb.channel("ds").on("postgres_changes",{event:"*",schema:"public",table:"ds_pedidos"},cargar).subscribe();
   });
 }
@@ -166,9 +172,29 @@ function avisar(n){
   setTimeout(function(){document.title="Panel de pedidos · Don Salvatore"},8000);
 }
 function setEstado(id,estado,extra){
-  var upd={estado:estado};
+  var upd={};
+  if(estado)upd.estado=estado;
   if(extra)upd.avisos=extra;
+  if(!upd.estado&&!upd.avisos)return;
   sb.from("ds_pedidos").update(upd).eq("id",id).then(function(r){if(!r.error)cargar()});
+}
+
+function borrar(id){
+  sb.from("ds_pedidos").delete().eq("id",id).select("id").then(function(r){
+    if(r.error||!r.data||!r.data.length){alert("No se pudo eliminar el pedido"+(r.error?": "+r.error.message:".")+" Revisá los permisos en Supabase (supabase/schema.sql).");return}
+    pedidos=pedidos.filter(function(p){return p.id!==id});pintar();
+  });
+}
+function cargarVariedades(){
+  sb.from("ds_variedades").select("*").order("orden").then(function(r){
+    errVar=r.error?(r.error.message||"error"):"";variedades=r.data||[];if(tab==="variedades")pintar();
+  });
+}
+function setVariedad(id,disp){
+  sb.from("ds_variedades").update({disponible:disp,updated_at:new Date().toISOString()}).eq("id",id).select("id").then(function(r){
+    if(r.error||!r.data||!r.data.length)alert("No se pudo cambiar la variedad"+(r.error?": "+r.error.message:".")+" Revisá los permisos en Supabase (supabase/schema.sql).");
+    cargarVariedades();
+  });
 }
 
 /* ---------- mensajes ---------- */
@@ -200,6 +226,13 @@ function mListo(p){
   L.push("¡Gracias por elegirnos!");
   return L.join("\n")+pie();
 }
+function mAlias(p){
+  var env=esEnvio(p);
+  var L=["*DON SALVATORE · Datos para transferir*","","¡Hola "+p.nombre+"! Te paso los datos para la transferencia:","Alias: *"+ALIAS+"*"];
+  if(TITULAR)L.push("Titular: "+TITULAR);
+  L.push("Importe: "+money(p.total)+(env?" (más el envío)":""),"","Cuando transfieras, enviame el comprobante por acá. ¡Gracias!");
+  return L.join("\n")+pie();
+}
 function mCamino(p){return "*DON SALVATORE · En camino*\n\n¡Hola "+p.nombre+"! Tu pedido salió y llega en unos minutos. ¡Gracias por elegirnos!"+pie()}
 function mCosto(p){return "*DON SALVATORE · Costo de envío*\n\n¡Hola "+p.nombre+"! Con tu ubicación, el envío tiene un costo de $ ____. El total sería "+money(p.total)+" + envío. ¿Te parece bien?"+pie()}
 
@@ -215,8 +248,9 @@ function pintar(){
    '<div class="st"><b>'+vh.length+'</b><span>Pedidos hoy</span></div><div class="st"><b>'+money(s(vh))+'</b><span>Ventas de hoy</span></div>'+
    '<div class="st"><b>'+vs.length+'</b><span>Pedidos, 7 días</span></div><div class="st"><b>'+money(s(vs))+'</b><span>Ventas, 7 días</span></div>';
   var cnt=function(e){return pedidos.filter(function(p){return p.estado===e}).length};
-  var defs=[["hoy","Agenda de hoy",0],["nuevo","Nuevos",nuevos],["preparando","En preparación",cnt("preparando")],["listo","Listos",cnt("listo")],["entregado","Entregados",0],["todos","Todos",0]];
+  var defs=[["hoy","Agenda de hoy",0],["nuevo","Nuevos",nuevos],["preparando","En preparación",cnt("preparando")],["listo","Listos",cnt("listo")],["entregado","Entregados",0],["cancelado","Cancelados",0],["todos","Todos",0],["variedades","Variedades",variedades.filter(function(v){return !v.disponible}).length]];
   $("#tabs").innerHTML=defs.map(function(d){return '<button type="button" role="tab" class="tab" data-t="'+d[0]+'" aria-selected="'+(tab===d[0])+'">'+d[1]+(d[2]?'<i>'+d[2]+'</i>':'')+'</button>'}).join("");
+  if(tab==="variedades"){pintarVariedades();return}
   var lista;
   if(tab==="hoy"){lista=pedidos.filter(function(p){return claveP(p)===hoy&&p.estado!=="cancelado"&&p.estado!=="entregado"}).sort(function(a,b){return fechaP(a)-fechaP(b)})}
   else if(tab==="todos"){lista=pedidos}
@@ -232,6 +266,16 @@ function pintar(){
   });
   $("#lista").innerHTML=h;
 }
+function pintarVariedades(){
+  if(errVar){$("#lista").innerHTML='<p class="vacio">No se pudieron cargar las variedades: '+esc(errVar)+'. Falta crear la tabla ds_variedades (supabase/schema.sql).</p>';return}
+  var h='<p class="nota">Las variedades desactivadas aparecen en la web como «No disponible por hoy» y no se pueden pedir.</p>';
+  variedades.forEach(function(v){
+    h+='<div class="var'+(v.disponible?"":" no")+'"><div><b>'+esc(v.nombre)+'</b><small>'+(v.disponible?"Disponible":"No disponible")+'</small></div>'+
+      (v.disponible?'<button class="alt" type="button" data-var="'+esc(v.id)+'" data-disp="0">Desactivar</button>':'<button class="pri" type="button" data-var="'+esc(v.id)+'" data-disp="1">Activar</button>')+'</div>';
+  });
+  $("#lista").innerHTML=h||'<p class="vacio">No hay variedades cargadas.</p>';
+}
+function hhmm(iso){try{return hora(new Date(iso))}catch(x){return ""}}
 function card(p){
   var f=fechaP(p),env=esEnvio(p);
   var h='<article class="ped '+p.estado+'"><div class="top"><b>'+esc(p.nombre)+'</b><span class="hora">'+(f?hora(f)+" hs":"A coordinar")+'</span></div>';
@@ -240,22 +284,32 @@ function card(p){
   h+='<div class="top"><span class="det">'+p.cantidad+' empanadas'+(env?" · envío a confirmar":"")+'</span><span class="tot">'+money(p.total)+'</span></div>';
   if(env&&p.direccion)h+='<div class="det">📍 '+esc(p.direccion)+(p.ubicacion?' · <a href="'+esc(p.ubicacion)+'" target="_blank" rel="noopener">ver mapa</a>':"")+'</div>';
   if(p.obs)h+='<div class="det">📝 '+esc(p.obs)+'</div>';
+  var avs=p.avisos||{},nom={confirmado:"Confirmado",listo:"Aviso de listo",camino:"En camino",alias:"Alias enviado"};
+  Object.keys(nom).forEach(function(k){if(avs[k])h+='<span class="av">✓ '+nom[k]+' '+hhmm(avs[k])+'</span>'});
   h+='<div class="acc">';
   var e=p.estado;
+  var tr=p.pago==="Transferencia";
   if(e==="nuevo")h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="preparando" data-av="confirmado" href="'+wa(p,mConfirmar(p))+'">Confirmar por WhatsApp</a><button class="alt" data-id="'+p.id+'" data-s="preparando" type="button">Pasar a preparación</button>';
-  if(e==="preparando")h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="listo" href="'+wa(p,mListo(p))+'">Avisar: pedido listo'+(p.pago==="Transferencia"?" + alias":"")+'</a><button class="alt" data-id="'+p.id+'" data-s="listo" type="button">Marcar listo</button>';
+  if(e==="nuevo"||e==="preparando")h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="listo" href="'+wa(p,mListo(p))+'">Avisar: pedido listo'+(p.pago==="Transferencia"?" + alias":"")+'</a><button class="alt" data-id="'+p.id+'" data-s="listo" type="button">Marcar listo</button>';
   if(e==="listo"){
     if(env)h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="camino" href="'+wa(p,mCamino(p))+'">Avisar: en camino</a>';
-    else h+='<a class="btn wa" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="listo" href="'+wa(p,mListo(p))+'">Reenviar aviso de listo</a>';
+    h+='<a class="btn alt" target="_blank" rel="noopener" data-id="'+p.id+'" data-s="listo" data-av="listo" href="'+wa(p,mListo(p))+'">Reenviar aviso de listo</a>';
     h+='<button class="pri" data-id="'+p.id+'" data-s="entregado" type="button">Marcar entregado</button>';
   }
+  if((tr||p.pago==="A confirmar")&&e!=="cancelado")h+='<a class="btn alt" target="_blank" rel="noopener" data-id="'+p.id+'" data-av="alias" href="'+wa(p,mAlias(p))+'">Enviar alias para transferir</a>';
   if(env&&(e==="nuevo"||e==="preparando"))h+='<a class="btn alt" target="_blank" rel="noopener" href="'+wa(p,mCosto(p))+'">Pasar costo de envío</a>';
   if(e!=="nuevo"&&e!=="cancelado"&&e!=="entregado")h+='<button class="alt" data-id="'+p.id+'" data-s="nuevo" type="button">Volver a nuevo</button>';
   if(e!=="cancelado"&&e!=="entregado")h+='<button class="alt" data-id="'+p.id+'" data-s="cancelado" data-conf="1" type="button">Cancelar</button>';
+  h+='<button class="del" data-del="'+p.id+'" type="button">Eliminar</button>';
   return h+'</div></article>';
 }
 document.addEventListener("click",function(ev){
-  var t=ev.target.closest(".tab");if(t){tab=t.dataset.t;pintar();return}
+  var t=ev.target.closest(".tab");if(t){tab=t.dataset.t;if(tab==="variedades")cargarVariedades();pintar();return}
+  var v=ev.target.closest("[data-var]");if(v){v.disabled=true;setVariedad(v.dataset.var,v.dataset.disp==="1");return}
+  var d=ev.target.closest("[data-del]");if(d){
+    var pd=pedidos.filter(function(x){return x.id===d.dataset.del})[0];
+    if(confirm("¿Eliminar definitivamente el pedido"+(pd?" de "+pd.nombre:"")+"? Se borra del panel y de las ventas, y no se puede deshacer."))borrar(d.dataset.del);
+    return}
   var b=ev.target.closest("[data-id]");if(!b)return;
   if(b.dataset.conf&&!confirm("¿Cancelar este pedido?"))return;
   var p=pedidos.filter(function(x){return x.id===b.dataset.id})[0];if(!p)return;
