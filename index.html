@@ -494,22 +494,24 @@ function render(){
 function siteUrl(){return location.protocol==="https:"?location.origin+location.pathname.replace(/[^\/]*$/,""):"https://don-salvatore.vercel.app/"}
 var LIN="━━━━━━━━━━━━━━";
 function msg(){
-  var c=calc(),n=total(),ev=envio(),e=document.querySelector('input[name=ent]:checked').value,cu=cuando();
-  var L=["*DON SALVATORE · Comida casera*",siteUrl(),LIN,"¡Hola! Quiero hacer un pedido:","","*Pedido · "+n+" "+plural(n,"empanada","empanadas")+"*"];
+  var c=calc(),n=total(),ev=envio(),e=document.querySelector('input[name=ent]:checked').value,cu=cuando(),env=e==="Envío a domicilio";
+  var nom=$("#nom").value.trim(),tel=$("#tel").value.trim(),obs=$("#obs").value.trim();
+  var L=["*🥟 DON SALVATORE · Nuevo pedido*",LIN,"¡Hola! Quiero hacer este pedido:",""];
+  L.push("*🛒 Pedido ("+n+" "+plural(n,"empanada","empanadas")+")*");
   ITEMS.forEach(function(i){if(qty[i.id])L.push("• "+qty[i.id]+" × "+i.n)});
-  L.push("","*Importe*");
+  L.push("","*💲 Importe*");
   c.lines.forEach(function(l){L.push(l.t+": "+money(l.a))});
   if(ev&&ev.c)L.push("Envío: a confirmar según mi ubicación");
-  if(ev&&!ev.c)L.push("Envío (aprox. "+ev.km+" km): "+txtEnvio(ev.a));
-  L.push("*"+(ev&&ev.c?"Subtotal: ":"Total: ")+money(c.sum+(ev?ev.a:0))+"*","","*Datos*");
-  L.push("Nombre: "+($("#nom").value.trim()||"—"));
-  if($("#tel").value.trim())L.push("WhatsApp: "+$("#tel").value.trim());
-  L.push("Entrega: "+e);
-  if(e==="Envío a domicilio"){L.push("Dirección: "+($("#dir").value.trim()||"—"));if(loc)L.push("Ubicación: "+loc)}
-  L.push("Para: "+(cu?cuandoTxt(cu):"a coordinar"));
+  if(ev&&!ev.c)L.push("Envío ("+String(ev.km).replace(".",",")+" km): "+txtEnvio(ev.a));
+  L.push("*"+(ev&&ev.c?"Subtotal: ":"Total: ")+money(c.sum+(ev?ev.a:0))+"*");
+  L.push("","*"+(env?"🛵 Envío a domicilio":"🏠 Retiro en el local")+"*");
+  L.push("🕗 "+(cu?cuandoTxt(cu).charAt(0).toUpperCase()+cuandoTxt(cu).slice(1):"A coordinar"));
+  if(env){L.push("📍 "+($("#dir").value.trim()||"Dirección a confirmar"));if(loc)L.push("🗺️ "+loc)}
+  L.push("","*👤 Mis datos*","Nombre: "+(nom||"—"));
+  if(tel)L.push("WhatsApp: "+tel);
   L.push("Pago: "+$("#pago").value);
-  if($("#obs").value.trim())L.push("Aclaraciones: "+$("#obs").value.trim());
-  L.push("","Quedo atento a la confirmación. ¡Gracias!");
+  if(obs)L.push("","*📝 Aclaraciones*",obs);
+  L.push("",LIN,"Quedo atento a la confirmación. ¡Gracias!",siteUrl());
   return L.join("\n");
 }
 function update(){
