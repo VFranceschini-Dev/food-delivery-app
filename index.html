@@ -498,7 +498,7 @@ function msg(){
   var c=calc(),n=total(),ev=envio(),e=document.querySelector('input[name=ent]:checked').value,cu=cuando(),env=e==="Envío a domicilio";
   var nom=$("#nom").value.trim(),tel=$("#tel").value.trim(),obs=$("#obs").value.trim(),pago=$("#pago").value;
   var SEP="━━━━━━━━━━━━━━━━";
-  var L=["👨‍🍳🥟 *DON SALVATORE* 🥟👨‍🍳","_Empanadas caseras con alma de trattoria_",SEP,"✨ *¡NUEVO PEDIDO!* ✨",""];
+  var L=["👨‍🍳🥟 *DON SALVATORE* 🇮🇹🇦🇷","_Empanadas caseras con alma de trattoria_",SEP,"✨ *¡NUEVO PEDIDO!* ✨",""];
   L.push("🛒 *MI PEDIDO · "+n+" "+plural(n,"EMPANADA","EMPANADAS")+"*");
   ITEMS.forEach(function(i){if(qty[i.id])L.push((EMO[i.id]||"🥟")+" "+qty[i.id]+" × "+i.n)});
   L.push("","💰 *IMPORTE*");
