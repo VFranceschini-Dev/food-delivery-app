@@ -111,6 +111,13 @@ function dia(d){return new Intl.DateTimeFormat("sv-SE",{timeZone:TZ}).format(d)}
 function hora(d){return new Intl.DateTimeFormat("es-AR",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).format(d)}
 function diaLargo(k){var p=k.split("-");return new Intl.DateTimeFormat("es-AR",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}).format(new Date(Date.UTC(+p[0],+p[1]-1,+p[2])))}
 function esEnvio(p){return !/^retiro/i.test(p.entrega||"")} /* la web guarda "Retiro en el local" o "Envío a domicilio" */
+function txtEnv(e){return e===0?"sin cargo":money(e)}
+function costoEnv(p){return esEnvio(p)&&p.envio!=null?p.envio:null} /* null = envío a confirmar */
+function importe(p){
+  if(!esEnvio(p))return money(p.total);
+  var e=costoEnv(p);
+  return e==null?money(p.total)+" (más el envío)":(e===0?money(p.total)+" (envío sin cargo)":money(p.total+e)+" (empanadas "+money(p.total)+" + envío "+money(e)+")");
+}
 function fechaP(p){return p.para_cuando?new Date(p.para_cuando):null}
 function claveP(p){var f=fechaP(p);return f?dia(f):"sin"}
 
@@ -211,7 +218,7 @@ function resumenItems(p){return (p.items||[]).map(function(i){return "• "+i.q+
 function pie(){return "\n━━━━━━━━━━━━━━\nEmpanadas caseras con alma de trattoria\n"+SITE}
 function mConfirmar(p){
   var env=esEnvio(p);
-  var L=["*DON SALVATORE · Pedido confirmado*","","¡Hola "+p.nombre+"! Recibimos tu pedido:",resumenItems(p),"","Total: "+money(p.total)+(env?" (más el envío, que te confirmamos según tu ubicación)":"")];
+  var L=["*DON SALVATORE · Pedido confirmado*","","¡Hola "+p.nombre+"! Recibimos tu pedido:",resumenItems(p),"","Total: "+(env&&costoEnv(p)==null?money(p.total)+" (más el envío, que te confirmamos según tu ubicación)":importe(p))];
   L.push((env?"Entrega: ":"Retiro: ")+(p.para_txt||"a coordinar"));
   if(p.pago==="Transferencia")L.push("Pago por transferencia: te pasamos el alias cuando esté listo.");
   L.push("","¡Gracias por elegirnos!");
@@ -220,7 +227,7 @@ function mConfirmar(p){
 function mListo(p){
   var env=esEnvio(p),tr=p.pago==="Transferencia";
   var L=["*DON SALVATORE · Pedido listo*","","¡Hola "+p.nombre+"! Tu pedido ya está listo "+(env?"y sale en camino.":"para retirar."),""];
-  L.push((tr?"Importe a transferir: ":"Importe a abonar en efectivo: ")+money(p.total)+(env?" (más el envío)":""));
+  L.push((tr?"Importe a transferir: ":"Importe a abonar en efectivo: ")+importe(p));
   if(tr){L.push("Alias: *"+ALIAS+"*");if(TITULAR)L.push("Titular: "+TITULAR);L.push("","Cuando transfieras, enviame el comprobante por acá.")}
   else L.push("",env?"Recordá tener el efectivo a mano para cuando llegue.":"Te esperamos.");
   L.push("¡Gracias por elegirnos!");
@@ -230,11 +237,11 @@ function mAlias(p){
   var env=esEnvio(p);
   var L=["*DON SALVATORE · Datos para transferir*","","¡Hola "+p.nombre+"! Te paso los datos para la transferencia:","Alias: *"+ALIAS+"*"];
   if(TITULAR)L.push("Titular: "+TITULAR);
-  L.push("Importe: "+money(p.total)+(env?" (más el envío)":""),"","Cuando transfieras, enviame el comprobante por acá. ¡Gracias!");
+  L.push("Importe: "+importe(p),"","Cuando transfieras, enviame el comprobante por acá. ¡Gracias!");
   return L.join("\n")+pie();
 }
 function mCamino(p){return "*DON SALVATORE · En camino*\n\n¡Hola "+p.nombre+"! Tu pedido salió y llega en unos minutos. ¡Gracias por elegirnos!"+pie()}
-function mCosto(p){return "*DON SALVATORE · Costo de envío*\n\n¡Hola "+p.nombre+"! Con tu ubicación, el envío tiene un costo de $ ____. El total sería "+money(p.total)+" + envío. ¿Te parece bien?"+pie()}
+function mCosto(p){var e=costoEnv(p);return "*DON SALVATORE · Costo de envío*\n\n¡Hola "+p.nombre+"! Con tu ubicación, el envío tiene un costo de "+(e==null?"$ ____. El total sería "+money(p.total)+" + envío":txtEnv(e)+". El total es "+money(p.total+e))+". ¿Te parece bien?"+pie()}
 
 /* ---------- vista ---------- */
 function pintar(){
@@ -281,7 +288,7 @@ function card(p){
   var h='<article class="ped '+p.estado+'"><div class="top"><b>'+esc(p.nombre)+'</b><span class="hora">'+(f?hora(f)+" hs":"A coordinar")+'</span></div>';
   h+='<div class="det"><span class="chip">'+esc(p.entrega)+'</span><span class="chip">'+esc(p.pago)+'</span><span class="chip">'+esc(p.estado)+'</span>'+(p.telefono?esc(p.telefono):"sin teléfono")+'</div>';
   h+='<div class="items" style="white-space:pre-line">'+esc(resumenItems(p))+'</div>';
-  h+='<div class="top"><span class="det">'+p.cantidad+' empanadas'+(env?" · envío a confirmar":"")+'</span><span class="tot">'+money(p.total)+'</span></div>';
+  h+='<div class="top"><span class="det">'+p.cantidad+' empanadas'+(env?(costoEnv(p)==null?" · envío a confirmar":" · envío "+txtEnv(costoEnv(p))):"")+'</span><span class="tot">'+money(p.total+(costoEnv(p)||0))+'</span></div>';
   if(env&&p.direccion)h+='<div class="det">📍 '+esc(p.direccion)+(p.ubicacion?' · <a href="'+esc(p.ubicacion)+'" target="_blank" rel="noopener">ver mapa</a>':"")+'</div>';
   if(p.obs)h+='<div class="det">📝 '+esc(p.obs)+'</div>';
   var avs=p.avisos||{},nom={confirmado:"Confirmado",listo:"Aviso de listo",camino:"En camino",alias:"Alias enviado"};
@@ -298,6 +305,7 @@ function card(p){
   }
   if((tr||p.pago==="A confirmar")&&e!=="cancelado")h+='<a class="btn alt" target="_blank" rel="noopener" data-id="'+p.id+'" data-av="alias" href="'+wa(p,mAlias(p))+'">Enviar alias para transferir</a>';
   if(env&&(e==="nuevo"||e==="preparando"))h+='<a class="btn alt" target="_blank" rel="noopener" href="'+wa(p,mCosto(p))+'">Pasar costo de envío</a>';
+  if(env&&e!=="cancelado"&&e!=="entregado")h+='<button class="alt" data-env="'+p.id+'" type="button">'+(costoEnv(p)==null?"Cargar costo de envío":"Cambiar costo de envío")+'</button>';
   if(e!=="nuevo"&&e!=="cancelado"&&e!=="entregado")h+='<button class="alt" data-id="'+p.id+'" data-s="nuevo" type="button">Volver a nuevo</button>';
   if(e!=="cancelado"&&e!=="entregado")h+='<button class="alt" data-id="'+p.id+'" data-s="cancelado" data-conf="1" type="button">Cancelar</button>';
   h+='<button class="del" data-del="'+p.id+'" type="button">Eliminar</button>';
@@ -306,6 +314,15 @@ function card(p){
 document.addEventListener("click",function(ev){
   var t=ev.target.closest(".tab");if(t){tab=t.dataset.t;if(tab==="variedades")cargarVariedades();pintar();return}
   var v=ev.target.closest("[data-var]");if(v){v.disabled=true;setVariedad(v.dataset.var,v.dataset.disp==="1");return}
+  var ce=ev.target.closest("[data-env]");if(ce){
+    var pe=pedidos.filter(function(x){return x.id===ce.dataset.env})[0];if(!pe)return;
+    var r=prompt("Costo del envío para "+pe.nombre+" (solo números, vacío = a confirmar):",pe.envio==null?"":pe.envio);
+    if(r===null)return;
+    r=r.replace(/[^\d]/g,"");var val=r===""?null:parseInt(r,10);
+    sb.from("ds_pedidos").update({envio:val}).eq("id",pe.id).select("id").then(function(x){
+      if(x.error||!x.data||!x.data.length){alert("No se pudo guardar el envío"+(x.error?": "+x.error.message:".")+" Revisá supabase/schema.sql.");return}
+      cargar()});
+    return}
   var d=ev.target.closest("[data-del]");if(d){
     var pd=pedidos.filter(function(x){return x.id===d.dataset.del})[0];
     if(confirm("¿Eliminar definitivamente el pedido"+(pd?" de "+pd.nombre:"")+"? Se borra del panel y de las ventas, y no se puede deshacer."))borrar(d.dataset.del);
