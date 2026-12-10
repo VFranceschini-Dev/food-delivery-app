@@ -7,9 +7,6 @@ var ALIAS="don.salvatore.bru";
 var TITULAR="";   /* opcional: titular de la cuenta o billetera */
 var PHONES=[{n:"3624552301",w:"5493624552301"}];
 var ORIGEN={lat:-27.4029179,lng:-58.982476};   /* ubicación del local (Google Maps) */
-/* Costo de envío estilo Uber Moto: BASE + KM × distancia por calles desde el local, con un mínimo.
-   Se redondea a $100. Más lejos que ENVIO_MAX_KM queda "a confirmar". Valores a calibrar con cotizaciones reales. */
-var ENVIO_BASE=1000;
-var ENVIO_KM=600;
-var ENVIO_MIN=2000;
-var ENVIO_MAX_KM=12;
+/* Costo de envío por tramos según la distancia por calles desde el local (km redondeados a 1 decimal).
+   Hasta 1,4 km (incluye menos de 0,8): $ 2.500 · 1,5 a 3,5 km: $ 4.000 · 3,6 a 6 km: $ 5.800 · más de 6 km: a confirmar. */
+var ENVIO_TRAMOS=[{hasta:1.4,precio:2500},{hasta:3.5,precio:4000},{hasta:6,precio:5800}];

@@ -411,8 +411,8 @@ function fillPrices(){
   document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=money(v[el.getAttribute("data-p")])});
 }
 var loc="",locPos=null;
-/* Envío estilo Uber Moto: distancia por calles (en grilla) desde el local según la ubicación compartida.
-   ENVIO_BASE + ENVIO_KM por km, mínimo ENVIO_MIN, redondeado a $100 (config.js). Sin ubicación o muy lejos: a confirmar. */
+/* Envío por tramos (ENVIO_TRAMOS en config.js) según la distancia por calles (en grilla) desde el local.
+   Sin ubicación o más lejos que el último tramo: a confirmar. */
 function kmCalles(p){
   if(!p||!ORIGEN||(!ORIGEN.lat&&!ORIGEN.lng))return null;
   var my=111320,mx=111320*Math.cos(ORIGEN.lat*Math.PI/180);
@@ -420,10 +420,10 @@ function kmCalles(p){
 }
 function envio(){
   if(document.querySelector('input[name=ent]:checked').value!=="Envío a domicilio")return null;
-  var km=kmCalles(locPos);
-  if(km==null||km>ENVIO_MAX_KM)return {a:0,c:true};
-  var a=Math.max(ENVIO_MIN,Math.round((ENVIO_BASE+ENVIO_KM*km)/100)*100);
-  return {a:a,c:false,km:Math.round(km*10)/10};
+  var km=kmCalles(locPos);if(km==null)return {a:0,c:true};
+  km=Math.round(km*10)/10;
+  for(var i=0;i<ENVIO_TRAMOS.length;i++)if(km<=ENVIO_TRAMOS[i].hasta)return {a:ENVIO_TRAMOS[i].precio,c:false,km:km};
+  return {a:0,c:true};
 }
 function estado(){
   var P=new Intl.DateTimeFormat("en-US",{timeZone:"America/Argentina/Buenos_Aires",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()),o={};
