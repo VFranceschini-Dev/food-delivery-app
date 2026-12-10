@@ -92,3 +92,9 @@ drop policy if exists "admin_actualiza_variedades" on public.ds_variedades;
 create policy "admin_actualiza_variedades" on public.ds_variedades for update to authenticated
   using ((auth.jwt() ->> 'email') = 'donsalvatore.trattoria@gmail.com')
   with check ((auth.jwt() ->> 'email') = 'donsalvatore.trattoria@gmail.com');
+
+-- ===== Costo de envío por pedido (lo calcula la web por distancia; el panel lo puede corregir) =====
+alter table public.ds_pedidos add column if not exists envio integer;
+grant update (envio) on public.ds_pedidos to authenticated;
+alter table public.ds_pedidos drop constraint if exists ds_pedidos_envio_rango;
+alter table public.ds_pedidos add constraint ds_pedidos_envio_rango check (envio is null or envio between 0 and 1000000);
