@@ -104,6 +104,7 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){retur
 function dia(d){return new Intl.DateTimeFormat("sv-SE",{timeZone:TZ}).format(d)} /* yyyy-mm-dd */
 function hora(d){return new Intl.DateTimeFormat("es-AR",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).format(d)}
 function diaLargo(k){var p=k.split("-");return new Intl.DateTimeFormat("es-AR",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}).format(new Date(Date.UTC(+p[0],+p[1]-1,+p[2])))}
+function esEnvio(p){return !/^retiro/i.test(p.entrega||"")} /* la web guarda "Retiro en el local" o "Envío a domicilio" */
 function fechaP(p){return p.para_cuando?new Date(p.para_cuando):null}
 function claveP(p){var f=fechaP(p);return f?dia(f):"sin"}
 
@@ -183,7 +184,7 @@ function wa(p,txt){return "https://wa.me/"+tel(p.telefono)+"?text="+encodeURICom
 function resumenItems(p){return (p.items||[]).map(function(i){return "• "+i.q+" × "+i.n}).join("\n")}
 function pie(){return "\n━━━━━━━━━━━━━━\nEmpanadas caseras con alma de trattoria\n"+SITE}
 function mConfirmar(p){
-  var env=p.entrega!=="Retiro";
+  var env=esEnvio(p);
   var L=["*DON SALVATORE · Pedido confirmado*","","¡Hola "+p.nombre+"! Recibimos tu pedido:",resumenItems(p),"","Total: "+money(p.total)+(env?" (más el envío, que te confirmamos según tu ubicación)":"")];
   L.push((env?"Entrega: ":"Retiro: ")+(p.para_txt||"a coordinar"));
   if(p.pago==="Transferencia")L.push("Pago por transferencia: te pasamos el alias cuando esté listo.");
@@ -191,7 +192,7 @@ function mConfirmar(p){
   return L.join("\n")+pie();
 }
 function mListo(p){
-  var env=p.entrega!=="Retiro",tr=p.pago==="Transferencia";
+  var env=esEnvio(p),tr=p.pago==="Transferencia";
   var L=["*DON SALVATORE · Pedido listo*","","¡Hola "+p.nombre+"! Tu pedido ya está listo "+(env?"y sale en camino.":"para retirar."),""];
   L.push((tr?"Importe a transferir: ":"Importe a abonar en efectivo: ")+money(p.total)+(env?" (más el envío)":""));
   if(tr){L.push("Alias: *"+ALIAS+"*");if(TITULAR)L.push("Titular: "+TITULAR);L.push("","Cuando transfieras, enviame el comprobante por acá.")}
@@ -232,7 +233,7 @@ function pintar(){
   $("#lista").innerHTML=h;
 }
 function card(p){
-  var f=fechaP(p),env=p.entrega!=="Retiro";
+  var f=fechaP(p),env=esEnvio(p);
   var h='<article class="ped '+p.estado+'"><div class="top"><b>'+esc(p.nombre)+'</b><span class="hora">'+(f?hora(f)+" hs":"A coordinar")+'</span></div>';
   h+='<div class="det"><span class="chip">'+esc(p.entrega)+'</span><span class="chip">'+esc(p.pago)+'</span><span class="chip">'+esc(p.estado)+'</span>'+(p.telefono?esc(p.telefono):"sin teléfono")+'</div>';
   h+='<div class="items" style="white-space:pre-line">'+esc(resumenItems(p))+'</div>';
